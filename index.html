@@ -70,17 +70,11 @@
   </header>
 
   <main>
-    <div class="container">
-      <!-- Demo notice -->
-      <div class="notice notice--demo" style="margin-top:18px">
-        <svg class="icon"><use href="#i-info"/></svg>
-        <div><strong>Demo data:</strong> Licence numbers, pharmacist and medicine prices below are sample entries for this frontend demo. Replace them with real details from the drug licence before publishing. Verify exact requirements of the UP FSDA order with your Drug Inspector.</div>
-      </div>
-
       <!-- ============ PROPER HERO SECTION ============ -->
       <section class="hero" id="overview">
         <div class="hero__banner">
-          <div class="hero__copy">
+          <div class="hero__inner">
+            <div class="hero__copy">
             <span class="hero__eyebrow"><svg class="icon icon--sm"><use href="#i-shield-check"/></svg> <span data-i18n="hero.eyebrow">Licensed Retail Pharmacy · Mathura, UP</span></span>
             <h1 class="hero__title" id="heroTitle">Sharma Medical Store</h1>
             <p class="hero__subtitle" data-i18n="hero.subtitle">Verify our licence, registered pharmacist and current medicine stock before you buy.</p>
@@ -101,7 +95,7 @@
             </div>
           </div>
 
-          <aside class="hero__verify" aria-label="Verification summary">
+            <aside class="hero__verify" aria-label="Verification summary">
             <div>
               <div class="hero__side-label" id="heroVerifyLabel">FSDA Disclosure · At a glance</div>
               <h3>Licensed &amp; verifiable</h3>
@@ -116,9 +110,18 @@
               <div id="heroQr"></div>
               <p><strong id="heroQrTitle">Scan at counter</strong>Open licence, pharmacist &amp; weekly stock details instantly on your phone.</p>
             </div>
-          </aside>
+            </aside>
+          </div>
         </div>
       </section>
+
+    <div class="container">
+
+      <!-- Demo notice -->
+      <div class="notice notice--demo" style="margin-top:18px">
+        <svg class="icon"><use href="#i-info"/></svg>
+        <div><strong>Demo data:</strong> Licence numbers, pharmacist and medicine prices below are sample entries for this frontend demo. Replace them with real details from the drug licence before publishing. Verify exact requirements of the UP FSDA order with your Drug Inspector.</div>
+      </div>
 
       <!-- ============ TWO ROWS OF FEATURED PRODUCTS ============ -->
       <section class="featured" id="featured">
