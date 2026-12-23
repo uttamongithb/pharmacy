@@ -33,6 +33,7 @@
     <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
     <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.3 7 1-5 4.9 1.2 6.9L12 17.8 5.7 21.1 6.9 14.2l-5-4.9 7-1z"/></symbol>
   </svg>
 
   <div class="sidebar-scrim" id="sidebarScrim"></div>
@@ -228,7 +229,7 @@
         <section class="admin-page" data-page="stock">
           <div class="notice notice--info" style="margin-bottom:16px">
             <svg class="icon"><use href="#i-info"/></svg>
-            <div><strong>Weekly stock rule:</strong> Publish your available medicine stock and refresh it at least once a week. Export closing stock from Marg, Vyapar, GoFrugal or eVitalRx as CSV / Excel (saved as CSV) and upload it here. Use <strong>"Mark updated today"</strong> after every refresh.</div>
+            <div><strong>Bulk upload + weekly rule:</strong> Export closing stock from Marg, Vyapar, GoFrugal, Tally or eVitalRx as CSV (Excel → Save As CSV) and use <strong>"Upload CSV"</strong> to load the <em>entire medicine list</em> at once. Star up to 8 items (or add a <code>Featured = Yes</code> column in CSV) to show them in the two featured rows on the homepage. Use <strong>"Mark updated today"</strong> after every refresh.</div>
           </div>
           <div class="admin-toolbar">
             <div class="admin-toolbar__left">
@@ -239,11 +240,13 @@
                 <option value="low">Low Stock</option>
                 <option value="out">Out of Stock</option>
               </select>
+              <span class="badge badge--warn" id="featuredCountBadge">8 featured</span>
             </div>
             <div class="admin-toolbar__right">
+              <button type="button" class="btn btn--ghost btn--sm" id="downloadTemplateBtn"><svg class="icon icon--sm"><use href="#i-file"/></svg> CSV template</button>
               <button type="button" class="btn btn--ghost btn--sm" id="downloadStockCsv"><svg class="icon icon--sm"><use href="#i-download"/></svg> Export CSV</button>
-              <button type="button" class="btn btn--ghost btn--sm" id="openUploadBtn"><svg class="icon icon--sm"><use href="#i-upload"/></svg> Upload CSV</button>
-              <button type="button" class="btn btn--primary btn--sm" id="addMedicineBtn"><svg class="icon icon--sm"><use href="#i-plus"/></svg> Add medicine</button>
+              <button type="button" class="btn btn--primary btn--sm" id="openUploadBtn"><svg class="icon icon--sm"><use href="#i-upload"/></svg> Upload full list (CSV)</button>
+              <button type="button" class="btn btn--ghost btn--sm" id="addMedicineBtn"><svg class="icon icon--sm"><use href="#i-plus"/></svg> Add medicine</button>
             </div>
           </div>
           <div class="table-wrap">

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Public disclosure website for a licensed retail pharmacy under UP FSDA directions: drug licence, registered pharmacist, weekly medicine stock and price disclosure.">
+  <meta name="description" content="Public disclosure website for a licensed retail pharmacy under UP FSDA directions: drug licence, registered pharmacist, weekly medicine stock and counter QR code.">
   <title>Sharma Medical Store · Mandatory Public Disclosure</title>
   <link rel="stylesheet" href="assets/css/app.css">
 </head>
@@ -30,6 +30,7 @@
     <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
     <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.3 7 1-5 4.9 1.2 6.9L12 17.8 5.7 21.1 6.9 14.2l-5-4.9 7-1z"/></symbol>
   </svg>
 
   <!-- Government disclosure strip -->
@@ -54,9 +55,9 @@
       </a>
       <nav class="site-nav" id="siteNav" aria-label="Primary">
         <a href="#overview" data-i18n="nav.overview">Overview</a>
-        <a href="#disclosure" data-i18n="nav.disclosure">Mandatory Disclosure</a>
+        <a href="#featured">Featured</a>
         <a href="#stock" data-i18n="nav.stock">Weekly Stock</a>
-        <a href="#prices" data-i18n="nav.prices">Price Disclosure</a>
+        <a href="#disclosure" data-i18n="nav.disclosure">Mandatory Disclosure</a>
         <a href="#qr" data-i18n="nav.qr">Counter QR</a>
       </nav>
       <div style="display:flex;align-items:center;gap:8px">
@@ -75,35 +76,33 @@
         <div><strong>Demo data:</strong> Licence numbers, pharmacist and medicine prices below are sample entries for this frontend demo. Replace them with real details from the drug licence before publishing. Verify exact requirements of the UP FSDA order with your Drug Inspector.</div>
       </div>
 
-      <!-- Hero -->
+      <!-- ============ PROPER HERO SECTION ============ -->
       <section class="hero" id="overview">
-        <div class="hero__grid">
-          <div class="hero__main">
-            <div class="hero__copy">
-              <div>
-                <span class="eyebrow" data-i18n="hero.eyebrow">Licensed Retail Pharmacy · Mathura, UP</span>
-                <h1 class="hero__title" id="heroTitle">Sharma Medical Store</h1>
-                <p class="hero__subtitle" data-i18n="hero.subtitle">Verify our licence, registered pharmacist and current medicine stock before you buy.</p>
-                <div class="hero__meta">
-                  <span><svg class="icon icon--sm"><use href="#i-pin"/></svg> <span id="heroAddress">—</span></span>
-                  <span><svg class="icon icon--sm"><use href="#i-clock"/></svg> <span id="heroHours">—</span></span>
-                  <span><svg class="icon icon--sm"><use href="#i-phone"/></svg> <span id="heroPhone">—</span></span>
-                </div>
-              </div>
-              <div class="hero__actions">
-                <a href="#stock" class="btn btn--primary btn--lg"><svg class="icon"><use href="#i-search"/></svg> <span data-i18n="hero.stockBtn">Check Stock</span></a>
-                <a href="tel:05652440186" class="btn btn--ghost btn--lg" id="heroCall"><svg class="icon"><use href="#i-phone"/></svg> <span data-i18n="hero.call">Call Pharmacy</span></a>
-              </div>
+        <div class="hero__banner">
+          <div class="hero__copy">
+            <span class="hero__eyebrow"><svg class="icon icon--sm"><use href="#i-shield-check"/></svg> <span data-i18n="hero.eyebrow">Licensed Retail Pharmacy · Mathura, UP</span></span>
+            <h1 class="hero__title" id="heroTitle">Sharma Medical Store</h1>
+            <p class="hero__subtitle" data-i18n="hero.subtitle">Verify our licence, registered pharmacist and current medicine stock before you buy.</p>
+
+            <div class="hero__pills">
+              <span class="hero__pill"><span class="dot"></span> Drug Licence Published</span>
+              <span class="hero__pill"><span class="dot"></span> Registered Pharmacist</span>
+              <span class="hero__pill"><span class="dot"></span> Weekly Stock Updated</span>
             </div>
-            <div class="hero__visual">
-              <img src="assets/images/pharmacy-hero.jpg" alt="Well-organised licensed pharmacy counter and medicine shelves">
-              <div class="hero__visual-badge"><span class="dot"></span> Licensed &amp; verifiable</div>
+            <div class="hero__meta">
+              <span><svg class="icon icon--sm"><use href="#i-pin"/></svg> <span id="heroAddress">—</span></span>
+              <span><svg class="icon icon--sm"><use href="#i-clock"/></svg> <span id="heroHours">—</span></span>
+              <span><svg class="icon icon--sm"><use href="#i-phone"/></svg> <span id="heroPhone">—</span></span>
+            </div>
+            <div class="hero__actions">
+              <a href="#stock" class="btn btn--hero btn--lg"><svg class="icon"><use href="#i-search"/></svg> <span data-i18n="hero.stockBtn">Check Stock</span></a>
+              <a href="tel:05652440186" class="btn btn--hero-ghost btn--lg" id="heroCall"><svg class="icon"><use href="#i-phone"/></svg> <span data-i18n="hero.call">Call Pharmacy</span></a>
             </div>
           </div>
 
-          <aside class="hero__side" aria-label="Verification summary">
+          <aside class="hero__verify" aria-label="Verification summary">
             <div>
-              <div class="hero__side-label">FSDA Disclosure · At a glance</div>
+              <div class="hero__side-label" id="heroVerifyLabel">FSDA Disclosure · At a glance</div>
               <h3>Licensed &amp; verifiable</h3>
               <div class="verify-list">
                 <div class="verify-row"><span class="verify-row__k">Drug Licence</span><span class="verify-row__v tabular" id="sideLicence">—</span></div>
@@ -114,60 +113,25 @@
             </div>
             <div class="hero__qr">
               <div id="heroQr"></div>
-              <p><strong>Scan at counter</strong>Open licence, pharmacist &amp; weekly stock details instantly on your phone.</p>
+              <p><strong id="heroQrTitle">Scan at counter</strong>Open licence, pharmacist &amp; weekly stock details instantly on your phone.</p>
             </div>
           </aside>
         </div>
       </section>
 
-      <!-- Quick search -->
-      <div class="search-shell">
-        <div class="search-field">
-          <svg class="icon"><use href="#i-search"/></svg>
-          <input type="search" id="globalSearch" placeholder="Search medicines, salts or manufacturers…" aria-label="Search medicines">
-          <span class="search-field__hint">Brand · Salt / Generic · Manufacturer</span>
-        </div>
-      </div>
-
-      <!-- Mandatory disclosure -->
-      <section class="section" id="disclosure">
+      <!-- ============ TWO ROWS OF FEATURED PRODUCTS ============ -->
+      <section class="featured" id="featured">
         <div class="section-head">
           <div>
-            <h2 data-i18n="sec.disclosure.title">Mandatory Disclosure</h2>
-            <p data-i18n="sec.disclosure.sub">Details published as required by the Uttar Pradesh Food Safety and Drug Administration order.</p>
+            <h2>Featured medicines</h2>
+            <p>Popular medicines at this pharmacy · stock refreshed every week. Images are representative pack illustrations.</p>
           </div>
-          <span class="badge badge--ok"><span class="dot"></span> Public · No login required</span>
+          <a href="#stock" class="btn btn--ghost btn--sm">View all medicines <svg class="icon icon--sm"><use href="#i-arrow"/></svg></a>
         </div>
-        <div class="disclosure-grid">
-          <div class="card info-card">
-            <div class="info-card__head">
-              <span class="info-card__icon"><svg class="icon"><use href="#i-shield-check"/></svg></span>
-              <h3 data-i18n="disclosure.pharmacy">Pharmacy &amp; Licence</h3>
-            </div>
-            <div class="kv-grid">
-              <div class="kv"><div class="kv__k">Pharmacy Name (as on licence)</div><div class="kv__v" id="dLegalName">—</div></div>
-              <div class="kv"><div class="kv__k" data-i18n="disclosure.holder">Licence Holder</div><div class="kv__v" id="dHolder">—</div></div>
-              <div class="kv"><div class="kv__k">Form 20 Licence No.</div><div class="kv__v kv__v--mono" id="dLic20">—</div></div>
-              <div class="kv"><div class="kv__k">Form 21 Licence No.</div><div class="kv__v kv__v--mono" id="dLic21">—</div></div>
-              <div class="kv field--full"><div class="kv__k" data-i18n="disclosure.premises">Licensed Premises Address</div><div class="kv__v" id="dAddress">—</div></div>
-            </div>
-          </div>
-
-          <div class="card info-card">
-            <div class="info-card__head">
-              <span class="info-card__icon"><svg class="icon"><use href="#i-user"/></svg></span>
-              <h3 data-i18n="disclosure.pharmacist">Registered Pharmacist</h3>
-            </div>
-            <div class="pharmacist-card" id="pharmacistList"></div>
-            <div class="notice notice--info" style="margin-top:14px;font-size:12.5px">
-              <svg class="icon icon--sm"><use href="#i-info"/></svg>
-              <div>Schedule H / H1 and prescription medicines are dispensed only on a valid prescription of a Registered Medical Practitioner.</div>
-            </div>
-          </div>
-        </div>
+        <div class="featured__grid" id="featuredGrid"></div>
       </section>
 
-      <!-- Weekly stock -->
+      <!-- ============ WHOLE PRODUCT LIST ============ -->
       <section class="section" id="stock">
         <div class="section-head">
           <div>
@@ -176,6 +140,15 @@
           </div>
           <div class="stock-stamp"><svg class="icon icon--sm"><use href="#i-refresh"/></svg> <span data-i18n="stock.updated">Last updated</span>: <strong id="stockUpdatedDate">—</strong></div>
         </div>
+
+        <div class="search-shell">
+          <div class="search-field">
+            <svg class="icon"><use href="#i-search"/></svg>
+            <input type="search" id="globalSearch" placeholder="Search medicines, salts or manufacturers…" aria-label="Search medicines">
+            <span class="search-field__hint">Brand · Salt / Generic · Manufacturer</span>
+          </div>
+        </div>
+
         <div class="toolbar">
           <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
             <div class="chips" role="group" aria-label="Filter by availability" id="statusChips">
@@ -215,39 +188,45 @@
         </div>
       </section>
 
-      <!-- Hospital price disclosure -->
-      <section class="section" id="prices">
+      <!-- ============ MANDATORY DISCLOSURE ============ -->
+      <section class="section" id="disclosure">
         <div class="section-head">
           <div>
-            <h2 data-i18n="sec.prices.title">Price Disclosure (Hospital / In-patient Pharmacies)</h2>
-            <p data-i18n="sec.prices.sub">Purchase price (PTR) and price to consumer (PTC) for hospital-based and in-patient pharmacies.</p>
+            <h2 data-i18n="sec.disclosure.title">Mandatory Disclosure</h2>
+            <p data-i18n="sec.disclosure.sub">Details published as required by the Uttar Pradesh Food Safety and Drug Administration order.</p>
           </div>
-          <span class="badge badge--info">Hospital module · Demo enabled</span>
+          <span class="badge badge--ok"><span class="dot"></span> Public · No login required</span>
         </div>
-        <div class="notice notice--info" style="margin-bottom:14px">
-          <svg class="icon"><use href="#i-info"/></svg>
-          <div><strong>Note:</strong> PTR (Price to Retailer) is the pharmacy's purchase price; PTC (Price to Consumer) is the price charged to the patient. PTR and PTC are not the same as net profit — storage, cold chain, wastage, staff and taxes are separate. This disclosure is not a price-fixation order; existing DPCO 2013 / NPPA rules continue to apply.</div>
-        </div>
-        <div class="table-wrap">
-          <div class="table-scroll">
-            <table class="data-table" aria-label="Medicine price disclosure">
-              <thead>
-                <tr>
-                  <th>Manufacturer</th>
-                  <th>Brand Name</th>
-                  <th>Generic / Salt</th>
-                  <th class="num">PTR (₹)</th>
-                  <th class="num">PTC (₹)</th>
-                  <th class="num">MRP (₹)</th>
-                </tr>
-              </thead>
-              <tbody id="priceBody"></tbody>
-            </table>
+        <div class="disclosure-grid">
+          <div class="card info-card">
+            <div class="info-card__head">
+              <span class="info-card__icon"><svg class="icon"><use href="#i-shield-check"/></svg></span>
+              <h3 data-i18n="disclosure.pharmacy">Pharmacy &amp; Licence</h3>
+            </div>
+            <div class="kv-grid">
+              <div class="kv"><div class="kv__k">Pharmacy Name (as on licence)</div><div class="kv__v" id="dLegalName">—</div></div>
+              <div class="kv"><div class="kv__k" data-i18n="disclosure.holder">Licence Holder</div><div class="kv__v" id="dHolder">—</div></div>
+              <div class="kv"><div class="kv__k">Form 20 Licence No.</div><div class="kv__v kv__v--mono" id="dLic20">—</div></div>
+              <div class="kv"><div class="kv__k">Form 21 Licence No.</div><div class="kv__v kv__v--mono" id="dLic21">—</div></div>
+              <div class="kv field--full"><div class="kv__k" data-i18n="disclosure.premises">Licensed Premises Address</div><div class="kv__v" id="dAddress">—</div></div>
+            </div>
+          </div>
+
+          <div class="card info-card">
+            <div class="info-card__head">
+              <span class="info-card__icon"><svg class="icon"><use href="#i-user"/></svg></span>
+              <h3 data-i18n="disclosure.pharmacist">Registered Pharmacist</h3>
+            </div>
+            <div class="pharmacist-card" id="pharmacistList"></div>
+            <div class="notice notice--info" style="margin-top:14px;font-size:12.5px">
+              <svg class="icon icon--sm"><use href="#i-info"/></svg>
+              <div>Schedule H / H1 and prescription medicines are dispensed only on a valid prescription of a Registered Medical Practitioner.</div>
+            </div>
           </div>
         </div>
       </section>
 
-      <!-- Counter QR -->
+      <!-- ============ COUNTER QR ============ -->
       <section class="section" id="qr">
         <div class="section-head">
           <div>
@@ -285,9 +264,9 @@
         <div>
           <h4>Quick links</h4>
           <ul>
-            <li><a href="#disclosure">Mandatory Disclosure</a></li>
+            <li><a href="#featured">Featured medicines</a></li>
             <li><a href="#stock">Weekly Stock</a></li>
-            <li><a href="#prices">Price Disclosure</a></li>
+            <li><a href="#disclosure">Mandatory Disclosure</a></li>
             <li><a href="#qr">Counter QR</a></li>
             <li><a href="hospital.html">Hospital pharmacy version</a></li>
             <li><a href="admin.html">Admin Panel (Frontend Demo)</a></li>

@@ -64,6 +64,13 @@
     if (item && item.image && (item.image.startsWith('data:image/') || item.image.startsWith('assets/'))) return item.image;
     return MEDICINE_IMAGES[inferImageKey(item)] || MEDICINE_IMAGES.tablet;
   }
+  function featuredItems(state, limit) {
+    const n = limit || 8;
+    const marked = (state.stock || []).filter(m => m.featured);
+    const pool = marked.length ? marked : (state.stock || []);
+    return pool.slice(0, n);
+  }
+
   function medicineForm(item) {
     let key = item && item.imageKey;
     if (!key && item && item.image) {
@@ -113,26 +120,26 @@
         }
       ],
       stock: [
-        { id: 'm1', brand: 'Dolo 650 Tablet', salt: 'Paracetamol 650mg', manufacturer: 'Micro Labs Ltd', pack: 'Strip of 15', mrp: 30.18, qty: 240, schedule: 'OTC', updatedAt: updated },
+        { id: 'm1', brand: 'Dolo 650 Tablet', salt: 'Paracetamol 650mg', manufacturer: 'Micro Labs Ltd', pack: 'Strip of 15', mrp: 30.18, qty: 240, schedule: 'OTC', updatedAt: updated, featured: true },
         { id: 'm2', brand: 'Calpol 500 Tablet', salt: 'Paracetamol 500mg', manufacturer: 'GSK Pharmaceuticals', pack: 'Strip of 15', mrp: 23.50, qty: 180, schedule: 'OTC', updatedAt: updated },
-        { id: 'm3', brand: 'Augmentin 625 Duo', salt: 'Amoxicillin + Clavulanic Acid', manufacturer: 'GSK Pharmaceuticals', pack: 'Strip of 10', mrp: 223.68, qty: 64, schedule: 'H', updatedAt: updated },
+        { id: 'm3', brand: 'Augmentin 625 Duo', salt: 'Amoxicillin + Clavulanic Acid', manufacturer: 'GSK Pharmaceuticals', pack: 'Strip of 10', mrp: 223.68, qty: 64, schedule: 'H', updatedAt: updated, featured: true },
         { id: 'm4', brand: 'Azithral 500 Tablet', salt: 'Azithromycin 500mg', manufacturer: 'Alembic Pharmaceuticals', pack: 'Strip of 5', mrp: 132.60, qty: 42, schedule: 'H', updatedAt: updated },
-        { id: 'm5', brand: 'Pan 40 Tablet', salt: 'Pantoprazole 40mg', manufacturer: 'Alkem Laboratories', pack: 'Strip of 15', mrp: 169.00, qty: 95, schedule: 'H', updatedAt: updated },
+        { id: 'm5', brand: 'Pan 40 Tablet', salt: 'Pantoprazole 40mg', manufacturer: 'Alkem Laboratories', pack: 'Strip of 15', mrp: 169.00, qty: 95, schedule: 'H', updatedAt: updated, featured: true },
         { id: 'm6', brand: 'Glycomet 500 SR', salt: 'Metformin 500mg SR', manufacturer: 'USV Pvt Ltd', pack: 'Strip of 20', mrp: 62.40, qty: 120, schedule: 'H', updatedAt: updated },
         { id: 'm7', brand: 'Atorva 10 Tablet', salt: 'Atorvastatin 10mg', manufacturer: 'Zydus Cadila', pack: 'Strip of 15', mrp: 108.50, qty: 8, schedule: 'H', updatedAt: updated },
         { id: 'm8', brand: 'Cetzine 10 Tablet', salt: 'Cetirizine 10mg', manufacturer: 'Dr. Reddy’s Labs', pack: 'Strip of 10', mrp: 35.70, qty: 150, schedule: 'OTC', updatedAt: updated },
         { id: 'm9', brand: 'Shelcal 500 Tablet', salt: 'Calcium + Vitamin D3', manufacturer: 'Torrent Pharmaceuticals', pack: 'Strip of 15', mrp: 141.30, qty: 76, schedule: 'OTC', updatedAt: updated },
-        { id: 'm10', brand: 'Uprise D3 60K', salt: 'Cholecalciferol 60000 IU', manufacturer: 'Alkem Laboratories', pack: 'Capsule of 4', mrp: 124.00, qty: 0, schedule: 'OTC', updatedAt: updated },
-        { id: 'm11', brand: 'Electral ORS Sachet', salt: 'Oral Rehydration Salts', manufacturer: 'FDC Ltd', pack: 'Sachet of 21.8g', mrp: 22.00, qty: 300, schedule: 'OTC', updatedAt: updated },
-        { id: 'm12', brand: 'Lantus Solostar 100IU', salt: 'Insulin Glargine', manufacturer: 'Sanofi India Ltd', pack: 'Prefilled pen 3ml', mrp: 1350.00, qty: 6, schedule: 'H', updatedAt: updated },
+        { id: 'm10', brand: 'Uprise D3 60K', salt: 'Cholecalciferol 60000 IU', manufacturer: 'Alkem Laboratories', pack: 'Capsule of 4', mrp: 124.00, qty: 24, schedule: 'OTC', updatedAt: updated, featured: true },
+        { id: 'm11', brand: 'Electral ORS Sachet', salt: 'Oral Rehydration Salts', manufacturer: 'FDC Ltd', pack: 'Sachet of 21.8g', mrp: 22.00, qty: 300, schedule: 'OTC', updatedAt: updated, featured: true },
+        { id: 'm12', brand: 'Lantus Solostar 100IU', salt: 'Insulin Glargine', manufacturer: 'Sanofi India Ltd', pack: 'Prefilled pen 3ml', mrp: 1350.00, qty: 6, schedule: 'H', updatedAt: updated, featured: true },
         { id: 'm13', brand: 'Telma 40 Tablet', salt: 'Telmisartan 40mg', manufacturer: 'Glenmark Pharmaceuticals', pack: 'Strip of 15', mrp: 188.40, qty: 54, schedule: 'H', updatedAt: updated },
         { id: 'm14', brand: 'Ecosprin 75 Tablet', salt: 'Aspirin 75mg', manufacturer: 'USV Pvt Ltd', pack: 'Strip of 14', mrp: 25.90, qty: 90, schedule: 'H', updatedAt: updated },
         { id: 'm15', brand: 'Crocin Advance 500', salt: 'Paracetamol 500mg', manufacturer: 'Haleon India', pack: 'Strip of 15', mrp: 26.50, qty: 210, schedule: 'OTC', updatedAt: updated },
         { id: 'm16', brand: 'Digene Gel 200ml', salt: 'Antacid + Simethicone', manufacturer: 'Abbott India Ltd', pack: 'Bottle of 200ml', mrp: 152.00, qty: 22, schedule: 'OTC', updatedAt: updated },
         { id: 'm17', brand: 'Revital H Capsule', salt: 'Multivitamin + Ginseng', manufacturer: 'Sun Pharmaceutical', pack: 'Strip of 15', mrp: 198.00, qty: 35, schedule: 'OTC', updatedAt: updated },
         { id: 'm18', brand: 'Nebivol 5 Tablet', salt: 'Nebivolol 5mg', manufacturer: 'Ajanta Pharma Ltd', pack: 'Strip of 10', mrp: 104.20, qty: 0, schedule: 'H', updatedAt: updated },
-        { id: 'm19', brand: 'Ventorlin Inhaler', salt: 'Salbutamol 100mcg', manufacturer: 'GSK Pharmaceuticals', pack: 'Metered dose inhaler', mrp: 168.75, qty: 9, schedule: 'H', updatedAt: updated },
-        { id: 'm20', brand: 'Calpol 250 Suspension', salt: 'Paracetamol 250mg/5ml', manufacturer: 'GSK Pharmaceuticals', pack: 'Bottle of 60ml', mrp: 56.80, qty: 48, schedule: 'OTC', updatedAt: updated }
+        { id: 'm19', brand: 'Ventorlin Inhaler', salt: 'Salbutamol 100mcg', manufacturer: 'GSK Pharmaceuticals', pack: 'Metered dose inhaler', mrp: 168.75, qty: 9, schedule: 'H', updatedAt: updated, featured: true },
+        { id: 'm20', brand: 'Calpol 250 Suspension', salt: 'Paracetamol 250mg/5ml', manufacturer: 'GSK Pharmaceuticals', pack: 'Bottle of 60ml', mrp: 56.80, qty: 48, schedule: 'OTC', updatedAt: updated, featured: true }
       ],
       prices: [
         { id: 'p1', manufacturer: 'GSK Pharmaceuticals', brand: 'Augmentin 625 Duo', generic: 'Amoxicillin + Clavulanic Acid', ptr: 168.40, ptc: 223.68, mrp: 223.68 },
@@ -461,7 +468,7 @@
   root.FSDAStore = {
     load, save, reset, getLang, setLang, t, esc, money, formatDate, daysSince,
     stockStatus, uid, toast, parseCSV, toCSV, downloadFile, checkStorage, AVATAR_SVG, isoDate,
-    HERO_IMAGE, MEDICINE_IMAGES, MEDICINE_IMAGE_LABELS, inferImageKey, medicineImage, medicineForm,
+    featuredItems, HERO_IMAGE, MEDICINE_IMAGES, MEDICINE_IMAGE_LABELS, inferImageKey, medicineImage, medicineForm,
     STORAGE_KEY, HOSPITAL_KEY
   };
 })(window);

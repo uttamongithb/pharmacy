@@ -15,6 +15,13 @@ A responsive, offline-ready **frontend-only** demo built for the UP FSDA pharmac
 | `assets/js/admin.js` | Dashboard, disclosure form, pharmacists, stock manager, price disclosure, QR poster, settings |
 | `assets/images/` | AI-generated hero, pharmacist portrait and 6 unbranded medicine pack illustrations |
 
+## Public website layout (in order)
+1. **Full-width hero section** — pharmacy photo backdrop, pharmacy name, verified licence/pharmacist/stock summary, counter QR and quick actions
+2. **Two rows of featured medicines** — 8 starred products in a 4 × 2 desktop grid (2 × 4 on mobile), editable from the admin panel
+3. **Complete weekly product list** — all medicines with search, status filters, Cards / Table view and dated update stamp
+4. **Mandatory disclosure** (licence, holder, premises, registered pharmacist with photo) — plus **Price Disclosure (PTR/PTC)** on `hospital.html`
+5. **Counter QR & verification steps**
+
 ## Public website includes
 - Pharmacy name, Form 20 / Form 21 licence numbers, licence holder, licensed premises address
 - Registered pharmacist(s) with name, registration number and photo
@@ -28,7 +35,7 @@ A responsive, offline-ready **frontend-only** demo built for the UP FSDA pharmac
 - Compliance dashboard with a 6-point checklist and stock-freshness warning
 - Mandatory disclosure editor with live public preview
 - Pharmacist manager with photo upload (auto-resized)
-- Stock manager: add/edit/delete, inline quantity edit, **CSV import** (Marg / Vyapar / GoFrugal / eVitalRx exports), CSV export, "Mark stock as updated today"
+- Stock manager: add/edit/delete, inline quantity edit, star up to 8 **featured** medicines, **full-list CSV upload** (Marg / Vyapar / GoFrugal / Tally / eVitalRx exports), downloadable CSV template, live preview before import, CSV export, "Mark stock as updated today". CSV columns: `Brand Name, Salt / Generic, Manufacturer, Pack, MRP, Qty, Schedule, Image, Featured` (extra software columns are ignored; `Featured = Yes` marks items for the two featured rows).
 - Hospital price-disclosure toggle and PTR/PTC table editor
 - Counter QR & poster with SVG download and print
 - Settings, JSON backup and demo reset

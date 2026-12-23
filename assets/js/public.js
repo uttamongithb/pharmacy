@@ -38,6 +38,8 @@
         const k = el.getAttribute('data-i18n');
         if (overrides[k]) el.textContent = overrides[k];
       });
+      $('heroVerifyLabel').textContent = 'Hospital Disclosure · At a glance';
+      $('heroQrTitle').textContent = 'Scan at in-patient counter';
     }
     document.querySelectorAll('.lang-switch button').forEach(b => {
       b.classList.toggle('is-active', b.dataset.lang === lang);
@@ -100,6 +102,34 @@
     return '<span class="badge badge--ok"><span class="dot"></span> ' + S.esc(S.t('stock.in', lang)) + '</span>';
   }
 
+  function medicineCard(item) {
+    const st = S.stockStatus(item.qty);
+    const sched = item.schedule && item.schedule !== 'OTC'
+      ? `<span class="schedule-tag" style="margin-left:5px">${S.esc(item.schedule)}</span>` : '';
+    return `<article class="med-card">
+      <div class="med-card__media" data-med-detail="${S.esc(item.id)}" role="button" tabindex="0" aria-label="View details for ${S.esc(item.brand)}">
+        <img src="${S.esc(S.medicineImage(item))}" alt="Representative image for ${S.esc(item.brand)}" loading="lazy">
+        <span class="med-form">${S.esc(S.medicineForm(item))}</span>
+      </div>
+      <div class="med-card__body">
+        <div class="med-card__name">${S.esc(item.brand)}${sched}</div>
+        <div class="med-card__salt">${S.esc(item.salt)}</div>
+        <div class="med-card__meta"><span>${S.esc(item.manufacturer)}</span><strong>${S.money(item.mrp)}</strong></div>
+      </div>
+      <div class="med-card__foot">
+        ${statusBadge(st)} <span class="qty-pill" style="color:var(--muted)">${Number(item.qty || 0)}</span>
+        <button type="button" class="med-card__detail" data-med-detail="${S.esc(item.id)}">Details <svg class="icon icon--sm"><use href="#i-arrow"/></svg></button>
+      </div>
+    </article>`;
+  }
+
+  function renderFeatured() {
+    const host = $('featuredGrid');
+    if (!host) return;
+    const items = S.featuredItems(state, 8);
+    host.innerHTML = items.length ? items.map(medicineCard).join('') : '';
+  }
+
   function renderStock() {
     const q = query.trim().toLowerCase();
     const rows = state.stock.filter(item => {
@@ -119,30 +149,9 @@
 
     // Card / grid view — visually presents each medicine with its pack illustration
     const cardsHost = $('stockCards');
-    if (!rows.length) {
-      cardsHost.innerHTML = '<div class="med-cards__empty">' + S.esc(S.t('stock.empty', lang)) + '</div>';
-    } else {
-      cardsHost.innerHTML = rows.map(item => {
-        const st = S.stockStatus(item.qty);
-        const sched = item.schedule && item.schedule !== 'OTC'
-          ? `<span class="schedule-tag" style="margin-left:5px">${S.esc(item.schedule)}</span>` : '';
-        return `<article class="med-card">
-          <div class="med-card__media" data-med-detail="${S.esc(item.id)}" role="button" tabindex="0" aria-label="View details for ${S.esc(item.brand)}">
-            <img src="${S.esc(S.medicineImage(item))}" alt="Representative image for ${S.esc(item.brand)}" loading="lazy">
-            <span class="med-form">${S.esc(S.medicineForm(item))}</span>
-          </div>
-          <div class="med-card__body">
-            <div class="med-card__name">${S.esc(item.brand)}${sched}</div>
-            <div class="med-card__salt">${S.esc(item.salt)}</div>
-            <div class="med-card__meta"><span>${S.esc(item.manufacturer)}</span><strong>${S.money(item.mrp)}</strong></div>
-          </div>
-          <div class="med-card__foot">
-            ${statusBadge(st)} <span class="qty-pill" style="color:var(--muted)">${Number(item.qty || 0)}</span>
-            <button type="button" class="med-card__detail" data-med-detail="${S.esc(item.id)}">Details <svg class="icon icon--sm"><use href="#i-arrow"/></svg></button>
-          </div>
-        </article>`;
-      }).join('');
-    }
+    cardsHost.innerHTML = rows.length
+      ? rows.map(medicineCard).join('')
+      : '<div class="med-cards__empty">' + S.esc(S.t('stock.empty', lang)) + '</div>';
 
     const body = $('stockBody');
     if (!rows.length) {
@@ -230,9 +239,9 @@
     const section = $('prices');
     const navLink = document.querySelector('.site-nav a[href="#prices"]');
     const enabled = MODE === 'hospital' || (!!state.pharmacy.priceDisclosureEnabled && state.prices.length > 0);
-    section.style.display = enabled ? '' : 'none';
+    if (section) section.style.display = enabled ? '' : 'none';
     if (navLink) navLink.style.display = enabled ? '' : 'none';
-    if (!enabled) return;
+    if (!enabled || !section) return;
     const q = priceQuery.trim().toLowerCase();
     const rows = state.prices.filter(p => !q ||
       [p.manufacturer, p.brand, p.generic].some(v => String(v || '').toLowerCase().includes(q)));
@@ -252,8 +261,9 @@
     state = S.load(KEY);
     applyI18n();
     renderHeaderAndHero();
-    renderDisclosure();
+    renderFeatured();
     renderStock();
+    renderDisclosure();
     renderPrices();
   }
 
@@ -264,14 +274,18 @@
   document.querySelectorAll('.view-btn').forEach(btn => {
     btn.addEventListener('click', () => { viewMode = btn.dataset.view; applyViewMode(); });
   });
-  $('stockCards').addEventListener('click', e => {
-    const btn = e.target.closest('[data-med-detail]');
-    if (btn) openMedicineDetail(btn.dataset.medDetail);
-  });
-  $('stockCards').addEventListener('keydown', e => {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
-    const btn = e.target.closest('[data-med-detail]');
-    if (btn) { e.preventDefault(); openMedicineDetail(btn.dataset.medDetail); }
+  ['stockCards', 'featuredGrid'].forEach(id => {
+    const host = $(id);
+    if (!host) return;
+    host.addEventListener('click', e => {
+      const btn = e.target.closest('[data-med-detail]');
+      if (btn) openMedicineDetail(btn.dataset.medDetail);
+    });
+    host.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const btn = e.target.closest('[data-med-detail]');
+      if (btn) { e.preventDefault(); openMedicineDetail(btn.dataset.medDetail); }
+    });
   });
   $('stockBody').addEventListener('click', e => {
     const btn = e.target.closest('[data-med-detail]');
@@ -313,7 +327,7 @@
       links.forEach(a => a.classList.toggle('is-active', a.getAttribute('href') === '#' + entry.target.id));
     });
   }, { rootMargin: '-20% 0px -65% 0px' });
-  ['overview', 'disclosure', 'stock', 'prices', 'qr'].forEach(id => {
+  ['overview', 'featured', 'stock', 'prices', 'disclosure', 'qr'].forEach(id => {
     const el = $(id); if (el) observer.observe(el);
   });
 

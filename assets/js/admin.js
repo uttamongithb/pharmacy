@@ -249,12 +249,15 @@
         <td class="num" data-label="Qty"><input class="qty-input" type="number" min="0" value="${Number(m.qty || 0)}" data-qty-id="${esc(m.id)}" aria-label="Quantity for ${esc(m.brand)}"></td>
         <td data-label="Status">${statusBadgeAdmin(m.qty)}</td>
         <td class="num" data-label="Actions"><div class="row-actions">
+          <button type="button" class="icon-btn star-btn ${m.featured ? 'is-on' : ''}" data-med-feature="${esc(m.id)}" title="${m.featured ? 'Remove from featured rows' : 'Show in featured rows'}" aria-label="Toggle featured">${icon('star', 'icon--sm')}</button>
           <button type="button" class="icon-btn" data-med-edit="${esc(m.id)}" title="Edit" aria-label="Edit medicine">${icon('edit', 'icon--sm')}</button>
           <button type="button" class="icon-btn icon-btn--danger" data-med-del="${esc(m.id)}" title="Delete" aria-label="Delete medicine">${icon('trash', 'icon--sm')}</button>
         </div></td>
       </tr>`).join('') : '<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--muted)">No medicines found. Try another search or upload a CSV.</td></tr>';
     $('adminStockCount').textContent = 'Showing ' + rows.length + ' of ' + state.stock.length + ' items · ' +
       (state.meta.lastStockUpdate ? 'last updated ' + S.formatDate(state.meta.lastStockUpdate) : 'no update date');
+    const badge = $('featuredCountBadge');
+    if (badge) badge.textContent = S.featuredItems(state, 8).length + ' featured';
   }
 
   function medicineModal(existing) {
@@ -272,6 +275,10 @@
         <div class="field"><label>Schedule / tag</label><select name="schedule">
           ${['OTC', 'H', 'H1', 'X'].map(s => `<option value="${s}" ${m.schedule === s ? 'selected' : ''}>${s}</option>`).join('')}
         </select></div>
+        <div class="field"><label>Show in featured rows</label>
+          <label class="check-row"><input type="checkbox" name="featured" ${m.featured ? 'checked' : ''}> Feature on homepage (max 8)</label>
+          <span class="field__hint">Up to 8 starred items form the two rows just below the hero.</span>
+        </div>
         <div class="field"><label>Image</label>
           <select name="image" id="medicineImageSelect">
             ${options.map(k => `<option value="${k === '' ? '' : S.MEDICINE_IMAGES[k]}" ${selected === (k === '' ? '' : S.MEDICINE_IMAGES[k]) ? 'selected' : ''}>${esc(S.MEDICINE_IMAGE_LABELS[k])}</option>`).join('')}
@@ -321,6 +328,11 @@
       const form = $('medicineForm');
       if (!form.reportValidity()) return;
       const fd = new FormData(form);
+      const wantFeatured = fd.get('featured') === 'on';
+      if (wantFeatured && !existing && S.featuredItems(state, 8).length >= 8 && state.stock.some(m => m.featured)) {
+        S.toast('Already 8 featured medicines. Unstar one in the stock table first.', 'error');
+        return;
+      }
       const entry = {
         id: existing ? existing.id : S.uid('m'),
         brand: String(fd.get('brand') || '').trim(),
@@ -331,8 +343,13 @@
         qty: Number(fd.get('qty') || 0),
         schedule: String(fd.get('schedule') || 'OTC'),
         image: String(fd.get('image') || ''),
+        featured: wantFeatured,
         updatedAt: S.isoDate(0)
       };
+      if (wantFeatured && state.stock.filter(m => m.featured && m.id !== entry.id).length >= 8) {
+        S.toast('Only 8 medicines can be featured. Unstar one first.', 'error');
+        return;
+      }
       if (existing) {
         const i = state.stock.findIndex(x => x.id === existing.id);
         if (i >= 0) state.stock[i] = entry;
@@ -343,25 +360,105 @@
     });
   }
 
+  function parseStockCSV(text) {
+    const rows = S.parseCSV(text);
+    if (rows.length < 2) return { error: 'Please upload or paste a CSV with a header row and at least one item.' };
+    const headers = rows[0].map(h => h.toLowerCase().replace(/[^a-z0-9]/g, ''));
+    const find = keys => headers.findIndex(h => keys.some(k => h.includes(k)));
+    const idx = {
+      brand: find(['medicinename', 'productname', 'itemname', 'medicine', 'product', 'item', 'drugname', 'name']),
+      salt: find(['salt', 'generic', 'composition', 'strength']),
+      manufacturer: find(['manufacturer', 'company', 'mfg', 'brand']),
+      mrp: find(['mrp', 'salerate', 'sellingprice', 'price', 'rate']),
+      qty: find(['closingstock', 'currentstock', 'stockqty', 'balanceqty', 'quantity', 'qty', 'stock']),
+      pack: find(['pack', 'unit', 'uom', 'packing']),
+      schedule: find(['schedule', 'category']),
+      image: find(['image', 'photo', 'picture']),
+      featured: find(['featured', 'star', 'highlight'])
+    };
+    if (idx.brand < 0) return { error: 'Could not find a Medicine / Product / Item column in the header row.' };
+    const get = (r, i) => i >= 0 && r[i] != null ? r[i].trim() : '';
+    const num = v => { const n = parseFloat(String(v).replace(/[^\d.-]/g, '')); return isNaN(n) ? 0 : Math.max(0, n); };
+    const isYes = v => /^(yes|y|1|true|★|starred|featured)$/i.test(String(v || '').trim());
+    const imageOf = v => {
+      const raw = String(v || '').trim();
+      if (!raw) return '';
+      const lower = raw.toLowerCase();
+      const key = Object.keys(S.MEDICINE_IMAGES).find(k => lower === k || lower.includes(k));
+      return key ? S.MEDICINE_IMAGES[key] : (/^(https?:|data:|\.\.?\/|assets\/)/i.test(raw) ? raw : '');
+    };
+    const parsed = rows.slice(1).map(r => ({
+      id: S.uid('m'),
+      brand: get(r, idx.brand),
+      salt: get(r, idx.salt) || '—',
+      manufacturer: get(r, idx.manufacturer) || '—',
+      pack: get(r, idx.pack) || '—',
+      mrp: num(get(r, idx.mrp)),
+      qty: Math.round(num(get(r, idx.qty))),
+      schedule: get(r, idx.schedule) || 'OTC',
+      image: imageOf(get(r, idx.image)),
+      featured: isYes(get(r, idx.featured)),
+      updatedAt: S.isoDate(0)
+    })).filter(x => x.brand);
+    if (!parsed.length) return { error: 'No valid rows found in the CSV.' };
+    return { items: parsed, totalRows: rows.length - 1 };
+  }
+
+  function downloadCsvTemplate() {
+    const headers = ['Brand Name', 'Salt / Generic', 'Manufacturer', 'Pack', 'MRP', 'Qty', 'Schedule', 'Image', 'Featured'];
+    const sample = [
+      ['Dolo 650 Tablet', 'Paracetamol 650mg', 'Micro Labs Ltd', 'Strip of 15', '30.18', '240', 'OTC', 'tablet', 'Yes'],
+      ['Augmentin 625 Duo', 'Amoxycillin + Clavulanic Acid', 'GSK', 'Strip of 10', '223.50', '45', 'H', 'tablet', 'Yes'],
+      ['Pan 40 Tablet', 'Pantoprazole 40mg', 'Alkem Labs', 'Strip of 15', '165.00', '30', 'H', 'tablet', 'No']
+    ];
+    S.downloadFile(S.toCSV(headers, sample), 'medicine-list-template.csv', 'text/csv;charset=utf-8');
+    S.toast('CSV template downloaded — fill in your full medicine list');
+  }
+
   function csvUploadModal() {
     const body = `
       <div class="dropzone" id="csvDropzone">
         ${icon('upload')}
-        <strong>Drop a CSV file here or choose a file</strong>
-        <p>Export closing stock from Marg, Vyapar, GoFrugal or eVitalRx and save as CSV</p>
-        <input type="file" id="csvFileInput" accept=".csv,text/csv" style="margin-top:12px;font-size:12.5px">
+        <strong>Choose your full medicine list CSV</strong>
+        <p>Export from Marg, Vyapar, GoFrugal, Tally or eVitalRx and save as CSV — or download the template</p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px">
+          <button type="button" class="btn btn--soft btn--sm" id="modalTemplateBtn">${icon('file', 'icon--sm')} Download CSV template</button>
+        </div>
+        <input type="file" id="csvFileInput" accept=".csv,.txt,text/csv" style="margin-top:12px;font-size:12.5px">
       </div>
       <div class="field" style="margin-top:16px"><label>Or paste CSV text</label>
-        <textarea id="csvPaste" rows="4" placeholder="Medicine Name,Salt,Manufacturer,MRP,Qty&#10;Dolo 650,Paracetamol 650mg,Micro Labs,30.18,240"></textarea>
-        <span class="field__hint">Recognised headers: Medicine/Product/Item, Salt/Generic, Manufacturer/Company, MRP/Price, Qty/Stock/Closing Stock, Pack, Schedule.</span>
+        <textarea id="csvPaste" rows="4" placeholder="Brand Name,Salt / Generic,Manufacturer,Pack,MRP,Qty,Schedule,Image,Featured&#10;Dolo 650 Tablet,Paracetamol 650mg,Micro Labs Ltd,Strip of 15,30.18,240,OTC,tablet,Yes"></textarea>
+        <span class="field__hint">Recognised headers: Brand / Medicine / Item, Salt / Generic, Manufacturer / Company, MRP / Price, Qty / Closing Stock, Pack, Schedule, Image, Featured (Yes / No). Extra columns in your software export are ignored automatically.</span>
       </div>
       <div class="field" style="margin-top:14px"><label>Import mode</label>
-        <select id="csvMode"><option value="replace">Replace existing stock list</option><option value="append">Append to existing stock list</option></select>
+        <select id="csvMode"><option value="replace" selected>Replace entire list with this CSV (recommended for weekly stock)</option><option value="append">Append to existing list</option></select>
       </div>
+      <div class="csv-preview" id="csvPreview" hidden></div>
       <div id="csvFeedback" style="margin-top:12px"></div>`;
-    openModal('Upload weekly stock (CSV)', body,
+    openModal('Upload full medicine list (CSV)', body,
       `<button type="button" class="btn btn--ghost" data-modal-close>Cancel</button>
-       <button type="button" class="btn btn--primary" id="importCsvBtn">Import stock</button>`);
+       <button type="button" class="btn btn--primary" id="importCsvBtn">Import full list</button>`);
+
+    let previewItems = [];
+    function updatePreview() {
+      const text = $('csvPaste').value.trim();
+      const box = $('csvPreview');
+      if (!text) { previewItems = []; box.hidden = true; $('csvFeedback').textContent = ''; return; }
+      const res = parseStockCSV(text);
+      if (res.error) {
+        previewItems = []; box.hidden = true;
+        $('csvFeedback').innerHTML = `<span style="color:var(--danger);font-size:12.5px">${esc(res.error)}</span>`;
+        return;
+      }
+      previewItems = res.items;
+      const starred = Math.min(8, previewItems.filter(m => m.featured).length || previewItems.length);
+      $('csvFeedback').innerHTML = `<span style="color:var(--ok);font-size:12.5px;font-weight:650">${previewItems.length} medicines ready to import · ${res.totalRows - previewItems.length} blank/incomplete rows skipped · ${starred} will appear in the two featured rows.</span>`;
+      box.hidden = false;
+      box.innerHTML = `<div class="csv-preview__head">Preview — first 5 of ${previewItems.length} rows</div>
+        <div class="table-scroll"><table><thead><tr><th>Brand</th><th>Salt / Generic</th><th>Manufacturer</th><th class="num">MRP</th><th class="num">Qty</th><th>Featured</th></tr></thead><tbody>
+        ${previewItems.slice(0, 5).map(m => `<tr><td>${esc(m.brand)}</td><td>${esc(m.salt)}</td><td>${esc(m.manufacturer)}</td><td class="num">${S.money(m.mrp)}</td><td class="num">${m.qty}</td><td>${m.featured ? '★ Yes' : 'No'}</td></tr>`).join('')}
+        </tbody></table></div>`;
+    }
 
     const dz = $('csvDropzone');
     dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('is-dragover'); });
@@ -374,44 +471,40 @@
     $('csvFileInput').addEventListener('change', e => { if (e.target.files[0]) readCsvFile(e.target.files[0]); });
     function readCsvFile(file) {
       const reader = new FileReader();
-      reader.onload = () => { $('csvPaste').value = reader.result; $('csvFeedback').textContent = 'Loaded ' + file.name + ' — click Import stock.'; };
-      reader.readAsText(file);
+      reader.onload = () => { $('csvPaste').value = reader.result; updatePreview(); };
+      reader.readAsText(file, 'UTF-8');
     }
+    $('csvPaste').addEventListener('input', updatePreview);
+    $('modalTemplateBtn').addEventListener('click', downloadCsvTemplate);
     $('importCsvBtn').addEventListener('click', () => {
-      const rows = S.parseCSV($('csvPaste').value);
-      if (rows.length < 2) { S.toast('Please upload or paste a CSV with a header row and at least one item.', 'error'); return; }
-      const headers = rows[0].map(h => h.toLowerCase().replace(/[^a-z0-9]/g, ''));
-      const find = keys => headers.findIndex(h => keys.some(k => h.includes(k)));
-      const idx = {
-        brand: find(['medicinename', 'productname', 'itemname', 'medicine', 'product', 'item', 'drugname', 'name']),
-        salt: find(['salt', 'generic', 'composition', 'strength']),
-        manufacturer: find(['manufacturer', 'company', 'mfg', 'brand']),
-        mrp: find(['mrp', 'salerate', 'sellingprice', 'price', 'rate']),
-        qty: find(['closingstock', 'currentstock', 'stockqty', 'balanceqty', 'quantity', 'qty', 'stock']),
-        pack: find(['pack', 'unit', 'uom', 'packing']),
-        schedule: find(['schedule', 'category'])
-      };
-      if (idx.brand < 0) { S.toast('Could not find a Medicine / Product / Item column in the header row.', 'error'); return; }
-      const get = (r, i) => i >= 0 && r[i] != null ? r[i].trim() : '';
-      const num = v => { const n = parseFloat(String(v).replace(/[^\d.-]/g, '')); return isNaN(n) ? 0 : Math.max(0, n); };
-      const parsed = rows.slice(1).map(r => ({
-        id: S.uid('m'),
-        brand: get(r, idx.brand),
-        salt: get(r, idx.salt) || '—',
-        manufacturer: get(r, idx.manufacturer) || '—',
-        pack: get(r, idx.pack) || '—',
-        mrp: num(get(r, idx.mrp)),
-        qty: Math.round(num(get(r, idx.qty))),
-        schedule: get(r, idx.schedule) || 'OTC',
-        image: '',
-        updatedAt: S.isoDate(0)
-      })).filter(x => x.brand);
-      if (!parsed.length) { S.toast('No valid rows found in the CSV.', 'error'); return; }
+      if (!previewItems.length) { updatePreview(); S.toast('Upload or paste a CSV with a header row and at least one medicine first.', 'error'); return; }
       const mode = $('csvMode').value;
-      state.stock = mode === 'replace' ? parsed : parsed.concat(state.stock);
+      let items = previewItems;
+      if (mode === 'replace') {
+        const marked = items.filter(m => m.featured);
+        if (marked.length > 8) {
+          S.toast('More than 8 rows marked Featured — only the first 8 will be shown in the featured rows.', 'info');
+          let allowed = 0;
+          items = items.map(m => {
+            if (!m.featured) return m;
+            allowed++;
+            return { ...m, featured: allowed <= 8 };
+          });
+        }
+        state.stock = items;
+      } else {
+        const existingFeatured = state.stock.filter(m => m.featured).length;
+        let allowed = existingFeatured;
+        items = items.map(m => {
+          if (!m.featured) return m;
+          allowed++;
+          return { ...m, featured: allowed <= 8 };
+        });
+        state.stock = items.concat(state.stock);
+      }
       state.meta.lastStockUpdate = S.isoDate(0);
       closeModal();
-      persist('Imported ' + parsed.length + ' medicines · stock marked updated today');
+      persist('Imported ' + items.length + ' medicines · stock marked updated today');
     });
   }
 
@@ -624,9 +717,21 @@
   $('adminStockFilter').addEventListener('change', e => { stockFilter = e.target.value; renderAdminStock(); });
   $('addMedicineBtn').addEventListener('click', () => medicineModal(null));
   $('openUploadBtn').addEventListener('click', csvUploadModal);
+  $('downloadTemplateBtn').addEventListener('click', downloadCsvTemplate);
   $('adminStockBody').addEventListener('click', e => {
+    const feat = e.target.closest('[data-med-feature]');
     const edit = e.target.closest('[data-med-edit]');
     const del = e.target.closest('[data-med-del]');
+    if (feat) {
+      const m = state.stock.find(x => x.id === feat.dataset.medFeature);
+      if (!m) return;
+      if (!m.featured && S.featuredItems(state, 8).length >= 8) {
+        S.toast('Maximum 8 featured medicines. Unstar one first.', 'error');
+        return;
+      }
+      m.featured = !m.featured;
+      persist(m.featured ? 'Added to featured rows: ' + m.brand : 'Removed from featured rows: ' + m.brand);
+    }
     if (edit) { const m = state.stock.find(x => x.id === edit.dataset.medEdit); if (m) medicineModal(m); }
     if (del) {
       const m = state.stock.find(x => x.id === del.dataset.medDel);
@@ -654,10 +759,11 @@
   $('markUpdatedBtn').addEventListener('click', markUpdated);
   $('markUpdatedQuick').addEventListener('click', markUpdated);
   $('downloadStockCsv').addEventListener('click', () => {
-    const headers = ['Medicine Name', 'Salt / Generic', 'Manufacturer', 'Pack', 'MRP', 'Qty', 'Schedule'];
-    const rows = state.stock.map(m => [m.brand, m.salt, m.manufacturer, m.pack, m.mrp, m.qty, m.schedule]);
+    const headers = ['Brand Name', 'Salt / Generic', 'Manufacturer', 'Pack', 'MRP', 'Qty', 'Schedule', 'Image', 'Featured'];
+    const rows = state.stock.map(m => [m.brand, m.salt, m.manufacturer, m.pack, m.mrp, m.qty, m.schedule,
+      Object.keys(S.MEDICINE_IMAGES).find(k => S.MEDICINE_IMAGES[k] === m.image) || '', m.featured ? 'Yes' : 'No']);
     S.downloadFile(S.toCSV(headers, rows), 'pharmacy-stock-' + S.isoDate(0) + '.csv', 'text/csv;charset=utf-8');
-    S.toast('Stock CSV exported');
+    S.toast('Full stock CSV exported — ready to re-upload anytime');
   });
 
   // Price disclosure
