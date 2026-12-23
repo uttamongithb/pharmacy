@@ -245,6 +245,8 @@
         <td class="cell-primary" data-label="Medicine"><div class="med-line"><img class="med-thumb" src="${esc(S.medicineImage(m))}" alt="Representative image for ${esc(m.brand)}"><div style="min-width:0"><div class="med-name">${esc(m.brand)}</div><div class="med-salt">${esc(m.pack || '')}</div></div></div></td>
         <td data-label="Generic / Salt">${esc(m.salt)}</td>
         <td data-label="Manufacturer"><span class="med-manufacturer">${esc(m.manufacturer)}</span></td>
+        <td class="num" data-label="PTR (₹)">${S.money(m.ptr)}</td>
+        <td class="num" data-label="PTC (₹)">${S.money(m.ptc)}</td>
         <td class="num" data-label="MRP">${S.money(m.mrp)}</td>
         <td class="num" data-label="Qty"><input class="qty-input" type="number" min="0" value="${Number(m.qty || 0)}" data-qty-id="${esc(m.id)}" aria-label="Quantity for ${esc(m.brand)}"></td>
         <td data-label="Status">${statusBadgeAdmin(m.qty)}</td>
@@ -253,7 +255,7 @@
           <button type="button" class="icon-btn" data-med-edit="${esc(m.id)}" title="Edit" aria-label="Edit medicine">${icon('edit', 'icon--sm')}</button>
           <button type="button" class="icon-btn icon-btn--danger" data-med-del="${esc(m.id)}" title="Delete" aria-label="Delete medicine">${icon('trash', 'icon--sm')}</button>
         </div></td>
-      </tr>`).join('') : '<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--muted)">No medicines found. Try another search or upload a CSV.</td></tr>';
+      </tr>`).join('') : '<tr><td colspan="9" style="text-align:center;padding:28px;color:var(--muted)">No medicines found. Try another search or upload a CSV.</td></tr>';
     $('adminStockCount').textContent = 'Showing ' + rows.length + ' of ' + state.stock.length + ' items · ' +
       (state.meta.lastStockUpdate ? 'last updated ' + S.formatDate(state.meta.lastStockUpdate) : 'no update date');
     const badge = $('featuredCountBadge');
@@ -270,6 +272,8 @@
         <div class="field"><label>Generic / Salt</label><input name="salt" value="${esc(m.salt)}" placeholder="Paracetamol 650mg"></div>
         <div class="field"><label>Manufacturer</label><input name="manufacturer" value="${esc(m.manufacturer)}" placeholder="Micro Labs Ltd"></div>
         <div class="field"><label>Pack</label><input name="pack" value="${esc(m.pack)}" placeholder="Strip of 15"></div>
+        <div class="field"><label>PTR (₹) · purchase price</label><input name="ptr" type="number" step="0.01" min="0" value="${esc(m.ptr != null ? m.ptr : '')}" placeholder="Auto from MRP if blank"></div>
+        <div class="field"><label>PTC (₹) · consumer price</label><input name="ptc" type="number" step="0.01" min="0" value="${esc(m.ptc != null ? m.ptc : '')}" placeholder="Auto from MRP if blank"></div>
         <div class="field"><label>MRP (₹)</label><input name="mrp" type="number" step="0.01" min="0" value="${esc(m.mrp)}"></div>
         <div class="field"><label>Quantity in stock <span class="req">*</span></label><input name="qty" type="number" min="0" required value="${esc(m.qty)}"></div>
         <div class="field"><label>Schedule / tag</label><select name="schedule">
@@ -333,19 +337,21 @@
         S.toast('Already 8 featured medicines. Unstar one in the stock table first.', 'error');
         return;
       }
-      const entry = {
+      const entry = S.normalizePriceFields({
         id: existing ? existing.id : S.uid('m'),
         brand: String(fd.get('brand') || '').trim(),
         salt: String(fd.get('salt') || '').trim(),
         manufacturer: String(fd.get('manufacturer') || '').trim(),
         pack: String(fd.get('pack') || '').trim(),
+        ptr: fd.get('ptr') === '' ? null : Number(fd.get('ptr')),
+        ptc: fd.get('ptc') === '' ? null : Number(fd.get('ptc')),
         mrp: Number(fd.get('mrp') || 0),
         qty: Number(fd.get('qty') || 0),
         schedule: String(fd.get('schedule') || 'OTC'),
         image: String(fd.get('image') || ''),
         featured: wantFeatured,
         updatedAt: S.isoDate(0)
-      };
+      });
       if (wantFeatured && state.stock.filter(m => m.featured && m.id !== entry.id).length >= 8) {
         S.toast('Only 8 medicines can be featured. Unstar one first.', 'error');
         return;
@@ -364,12 +370,19 @@
     const rows = S.parseCSV(text);
     if (rows.length < 2) return { error: 'Please upload or paste a CSV with a header row and at least one item.' };
     const headers = rows[0].map(h => h.toLowerCase().replace(/[^a-z0-9]/g, ''));
-    const find = keys => headers.findIndex(h => keys.some(k => h.includes(k)));
+    const used = new Set();
+    const find = keys => {
+      const i = headers.findIndex((h, pos) => !used.has(pos) && keys.some(k => h.includes(k)));
+      if (i >= 0) used.add(i);
+      return i;
+    };
     const idx = {
       brand: find(['medicinename', 'productname', 'itemname', 'medicine', 'product', 'item', 'drugname', 'name']),
+      ptr: find(['ptr', 'purchaserate', 'costprice', 'cprate']),
+      ptc: find(['ptc', 'pricetoconsumer', 'patientprice', 'retailrate']),
+      mrp: find(['mrp', 'salerate', 'sellingprice', 'price', 'rate', 'maxretailprice']),
       salt: find(['salt', 'generic', 'composition', 'strength']),
       manufacturer: find(['manufacturer', 'company', 'mfg', 'brand']),
-      mrp: find(['mrp', 'salerate', 'sellingprice', 'price', 'rate']),
       qty: find(['closingstock', 'currentstock', 'stockqty', 'balanceqty', 'quantity', 'qty', 'stock']),
       pack: find(['pack', 'unit', 'uom', 'packing']),
       schedule: find(['schedule', 'category']),
@@ -387,12 +400,14 @@
       const key = Object.keys(S.MEDICINE_IMAGES).find(k => lower === k || lower.includes(k));
       return key ? S.MEDICINE_IMAGES[key] : (/^(https?:|data:|\.\.?\/|assets\/)/i.test(raw) ? raw : '');
     };
-    const parsed = rows.slice(1).map(r => ({
+    const parsed = rows.slice(1).map(r => S.normalizePriceFields({
       id: S.uid('m'),
       brand: get(r, idx.brand),
       salt: get(r, idx.salt) || '—',
       manufacturer: get(r, idx.manufacturer) || '—',
       pack: get(r, idx.pack) || '—',
+      ptr: idx.ptr >= 0 && get(r, idx.ptr) !== '' ? num(get(r, idx.ptr)) : null,
+      ptc: idx.ptc >= 0 && get(r, idx.ptc) !== '' ? num(get(r, idx.ptc)) : null,
       mrp: num(get(r, idx.mrp)),
       qty: Math.round(num(get(r, idx.qty))),
       schedule: get(r, idx.schedule) || 'OTC',
@@ -405,11 +420,11 @@
   }
 
   function downloadCsvTemplate() {
-    const headers = ['Brand Name', 'Salt / Generic', 'Manufacturer', 'Pack', 'MRP', 'Qty', 'Schedule', 'Image', 'Featured'];
+    const headers = ['Brand Name', 'Salt / Generic', 'Manufacturer', 'Pack', 'PTR', 'PTC', 'MRP', 'Qty', 'Schedule', 'Image', 'Featured'];
     const sample = [
-      ['Dolo 650 Tablet', 'Paracetamol 650mg', 'Micro Labs Ltd', 'Strip of 15', '30.18', '240', 'OTC', 'tablet', 'Yes'],
-      ['Augmentin 625 Duo', 'Amoxycillin + Clavulanic Acid', 'GSK', 'Strip of 10', '223.50', '45', 'H', 'tablet', 'Yes'],
-      ['Pan 40 Tablet', 'Pantoprazole 40mg', 'Alkem Labs', 'Strip of 15', '165.00', '30', 'H', 'tablet', 'No']
+      ['Dolo 650 Tablet', 'Paracetamol 650mg', 'Micro Labs Ltd', 'Strip of 15', '22.30', '30.18', '30.18', '240', 'OTC', 'tablet', 'Yes'],
+      ['Augmentin 625 Duo', 'Amoxycillin + Clavulanic Acid', 'GSK', 'Strip of 10', '168.40', '223.50', '223.50', '45', 'H', 'tablet', 'Yes'],
+      ['Pan 40 Tablet', 'Pantoprazole 40mg', 'Alkem Labs', 'Strip of 15', '124.60', '165.00', '165.00', '30', 'H', 'tablet', 'No']
     ];
     S.downloadFile(S.toCSV(headers, sample), 'medicine-list-template.csv', 'text/csv;charset=utf-8');
     S.toast('CSV template downloaded — fill in your full medicine list');
@@ -427,8 +442,8 @@
         <input type="file" id="csvFileInput" accept=".csv,.txt,text/csv" style="margin-top:12px;font-size:12.5px">
       </div>
       <div class="field" style="margin-top:16px"><label>Or paste CSV text</label>
-        <textarea id="csvPaste" rows="4" placeholder="Brand Name,Salt / Generic,Manufacturer,Pack,MRP,Qty,Schedule,Image,Featured&#10;Dolo 650 Tablet,Paracetamol 650mg,Micro Labs Ltd,Strip of 15,30.18,240,OTC,tablet,Yes"></textarea>
-        <span class="field__hint">Recognised headers: Brand / Medicine / Item, Salt / Generic, Manufacturer / Company, MRP / Price, Qty / Closing Stock, Pack, Schedule, Image, Featured (Yes / No). Extra columns in your software export are ignored automatically.</span>
+        <textarea id="csvPaste" rows="4" placeholder="Brand Name,Salt / Generic,Manufacturer,Pack,PTR,PTC,MRP,Qty,Schedule,Image,Featured&#10;Dolo 650 Tablet,Paracetamol 650mg,Micro Labs Ltd,Strip of 15,22.30,30.18,30.18,240,OTC,tablet,Yes"></textarea>
+        <span class="field__hint">Recognised headers: Brand / Medicine / Item, Salt / Generic, Manufacturer / Company, PTR / Purchase Rate, PTC / Patient Price, MRP / Sale Rate, Qty / Closing Stock, Pack, Schedule, Image, Featured (Yes / No). Extra columns in your software export are ignored automatically.</span>
       </div>
       <div class="field" style="margin-top:14px"><label>Import mode</label>
         <select id="csvMode"><option value="replace" selected>Replace entire list with this CSV (recommended for weekly stock)</option><option value="append">Append to existing list</option></select>
@@ -455,8 +470,8 @@
       $('csvFeedback').innerHTML = `<span style="color:var(--ok);font-size:12.5px;font-weight:650">${previewItems.length} medicines ready to import · ${res.totalRows - previewItems.length} blank/incomplete rows skipped · ${starred} will appear in the two featured rows.</span>`;
       box.hidden = false;
       box.innerHTML = `<div class="csv-preview__head">Preview — first 5 of ${previewItems.length} rows</div>
-        <div class="table-scroll"><table><thead><tr><th>Brand</th><th>Salt / Generic</th><th>Manufacturer</th><th class="num">MRP</th><th class="num">Qty</th><th>Featured</th></tr></thead><tbody>
-        ${previewItems.slice(0, 5).map(m => `<tr><td>${esc(m.brand)}</td><td>${esc(m.salt)}</td><td>${esc(m.manufacturer)}</td><td class="num">${S.money(m.mrp)}</td><td class="num">${m.qty}</td><td>${m.featured ? '★ Yes' : 'No'}</td></tr>`).join('')}
+        <div class="table-scroll"><table><thead><tr><th>Brand</th><th>Salt / Generic</th><th>Manufacturer</th><th class="num">PTR</th><th class="num">PTC</th><th class="num">MRP</th><th class="num">Qty</th><th>Featured</th></tr></thead><tbody>
+        ${previewItems.slice(0, 5).map(m => `<tr><td>${esc(m.brand)}</td><td>${esc(m.salt)}</td><td>${esc(m.manufacturer)}</td><td class="num">${S.money(m.ptr)}</td><td class="num">${S.money(m.ptc)}</td><td class="num">${S.money(m.mrp)}</td><td class="num">${m.qty}</td><td>${m.featured ? '★ Yes' : 'No'}</td></tr>`).join('')}
         </tbody></table></div>`;
     }
 
@@ -759,8 +774,8 @@
   $('markUpdatedBtn').addEventListener('click', markUpdated);
   $('markUpdatedQuick').addEventListener('click', markUpdated);
   $('downloadStockCsv').addEventListener('click', () => {
-    const headers = ['Brand Name', 'Salt / Generic', 'Manufacturer', 'Pack', 'MRP', 'Qty', 'Schedule', 'Image', 'Featured'];
-    const rows = state.stock.map(m => [m.brand, m.salt, m.manufacturer, m.pack, m.mrp, m.qty, m.schedule,
+    const headers = ['Brand Name', 'Salt / Generic', 'Manufacturer', 'Pack', 'PTR', 'PTC', 'MRP', 'Qty', 'Schedule', 'Image', 'Featured'];
+    const rows = state.stock.map(m => [m.brand, m.salt, m.manufacturer, m.pack, m.ptr, m.ptc, m.mrp, m.qty, m.schedule,
       Object.keys(S.MEDICINE_IMAGES).find(k => S.MEDICINE_IMAGES[k] === m.image) || '', m.featured ? 'Yes' : 'No']);
     S.downloadFile(S.toCSV(headers, rows), 'pharmacy-stock-' + S.isoDate(0) + '.csv', 'text/csv;charset=utf-8');
     S.toast('Full stock CSV exported — ready to re-upload anytime');

@@ -1,18 +1,21 @@
 /* ==========================================================================
-   Public disclosure site — renders shared data into the customer-facing page.
+   Public disclosure site & Collection gallery — renders shared data into the
+   customer-facing pages (index.html, hospital.html, collection.html).
    ========================================================================== */
 (function () {
   'use strict';
   const S = window.FSDAStore;
   const QR = window.FSDAQR;
-  const MODE = document.body.dataset.mode || 'retail';
-  const KEY = document.body.dataset.storeKey || null;
+  const PAGE = document.body.dataset.page || 'public';
+  const IS_COLLECTION = PAGE === 'collection';
+  const params = new URLSearchParams(window.location.search);
+  const MODE = document.body.dataset.mode === 'hospital' || params.get('hospital') === '1' ? 'hospital' : 'retail';
+  const KEY = document.body.dataset.storeKey || (MODE === 'hospital' ? S.HOSPITAL_KEY : null);
   let state = S.load(KEY);
   let lang = S.getLang();
   let statusFilter = 'all';
   let query = '';
   let priceQuery = '';
-  let viewMode = 'cards';
 
   const $ = id => document.getElementById(id);
   const setText = (id, val) => { const el = $(id); if (el) el.textContent = val || '—'; };
@@ -38,8 +41,25 @@
         const k = el.getAttribute('data-i18n');
         if (overrides[k]) el.textContent = overrides[k];
       });
-      $('heroVerifyLabel').textContent = 'Hospital Disclosure · At a glance';
-      $('heroQrTitle').textContent = 'Scan at in-patient counter';
+      if ($('heroVerifyLabel')) $('heroVerifyLabel').textContent = 'Hospital Disclosure · At a glance';
+      if ($('heroQrTitle')) $('heroQrTitle').textContent = 'Scan at in-patient counter';
+      if ($('collectionStrip')) $('collectionStrip').textContent = 'UP FSDA Mandatory Public Disclosure · Hospital / In-patient Pharmacy';
+      if ($('collectionTitle')) $('collectionTitle').textContent = 'Hospital Medicine Collection';
+    }
+    if (IS_COLLECTION) {
+      const suffix = MODE === 'hospital' ? '?hospital=1' : '';
+      $('navHome').href = MODE === 'hospital' ? 'hospital.html' : 'index.html';
+      $('navFeatured').href = (MODE === 'hospital' ? 'hospital.html' : 'index.html') + '#featured';
+      $('navCollection').href = 'collection.html' + suffix;
+      $('navStock').href = (MODE === 'hospital' ? 'hospital.html' : 'index.html') + '#stock';
+      $('navDisclosure').href = (MODE === 'hospital' ? 'hospital.html' : 'index.html') + '#disclosure';
+      $('navQr').href = (MODE === 'hospital' ? 'hospital.html' : 'index.html') + '#qr';
+      $('collectionHomeLink').href = MODE === 'hospital' ? 'hospital.html' : 'index.html';
+      $('backHomeBtn').href = MODE === 'hospital' ? 'hospital.html' : 'index.html';
+      $('modeSwitchLink').href = MODE === 'hospital' ? 'index.html' : 'hospital.html';
+      $('modeSwitchLink').textContent = MODE === 'hospital' ? 'Retail version' : 'Hospital version';
+      $('adminLink').href = MODE === 'hospital' ? 'admin.html?hospital=1' : 'admin.html';
+      $('collectionHomeLink').querySelector('.brand__name').textContent = state.pharmacy.name;
     }
     document.querySelectorAll('.lang-switch button').forEach(b => {
       b.classList.toggle('is-active', b.dataset.lang === lang);
@@ -48,17 +68,18 @@
 
   function renderHeaderAndHero() {
     const p = state.pharmacy;
-    document.title = p.name + ' · Mandatory Public Disclosure';
+    if (!IS_COLLECTION) document.title = p.name + ' · Mandatory Public Disclosure';
+    else document.title = (MODE === 'hospital' ? 'Hospital ' : '') + 'Medicine Collection · ' + p.name;
     setText('brandName', p.name);
     setText('heroTitle', p.name);
     setText('heroAddress', p.address);
     setText('heroHours', p.hours);
     setText('heroPhone', p.phone);
     setText('footerName', p.name);
-    $('footerYear').textContent = new Date().getFullYear();
+    setText('footerYear', new Date().getFullYear());
 
     const call = $('heroCall');
-    if (call) call.href = 'tel:' + String(p.phone || '').replace(/[^+\d]/g, '');
+    if (call) call.href = 'tel:' + String(p.phone || '').replace(/[^\+\d]/g, '');
 
     setText('sideLicence', p.licence20 || '—');
     const firstPh = state.pharmacists[0];
@@ -66,9 +87,10 @@
     setText('sideStockDate', S.formatDate(state.meta.lastStockUpdate));
     setText('sideStockCount', state.stock.length + ' items');
 
-    const qrs = QR.svg(p.url || window.location.href, { size: 124 });
-    $('heroQr').innerHTML = qrs;
-    $('publicQr').innerHTML = QR.svg(p.url || window.location.href, { size: 220 }) +
+    const heroQr = $('heroQr');
+    if (heroQr) heroQr.innerHTML = QR.svg(p.url || window.location.href, { size: 124 });
+    const publicQr = $('publicQr');
+    if (publicQr) publicQr.innerHTML = QR.svg(p.url || window.location.href, { size: 220 }) +
       '<div class="qr-frame__url">' + S.esc(p.url || window.location.href) + '</div>';
   }
 
@@ -81,6 +103,7 @@
     setText('dAddress', p.address);
 
     const host = $('pharmacistList');
+    if (!host) return;
     if (!state.pharmacists.length) {
       host.innerHTML = '<div style="font-size:13.5px;color:var(--muted)">No pharmacist details published yet.</div>';
       return;
@@ -102,6 +125,14 @@
     return '<span class="badge badge--ok"><span class="dot"></span> ' + S.esc(S.t('stock.in', lang)) + '</span>';
   }
 
+  function priceStrip(item) {
+    return `<div class="med-card__prices">
+      <span><small>PTR</small> <strong>${S.money(item.ptr)}</strong></span>
+      <span><small>PTC</small> <strong>${S.money(item.ptc)}</strong></span>
+      <span><small>MRP</small> <strong>${S.money(item.mrp)}</strong></span>
+    </div>`;
+  }
+
   function medicineCard(item) {
     const st = S.stockStatus(item.qty);
     const sched = item.schedule && item.schedule !== 'OTC'
@@ -115,12 +146,34 @@
         <div class="med-card__name">${S.esc(item.brand)}${sched}</div>
         <div class="med-card__salt">${S.esc(item.salt)}</div>
         <div class="med-card__meta"><span>${S.esc(item.manufacturer)}</span><strong>${S.money(item.mrp)}</strong></div>
+        ${priceStrip(item)}
       </div>
       <div class="med-card__foot">
         ${statusBadge(st)} <span class="qty-pill" style="color:var(--muted)">${Number(item.qty || 0)}</span>
         <button type="button" class="med-card__detail" data-med-detail="${S.esc(item.id)}">Details <svg class="icon icon--sm"><use href="#i-arrow"/></svg></button>
       </div>
     </article>`;
+  }
+
+  function filteredStock() {
+    const q = query.trim().toLowerCase();
+    return state.stock.filter(item => {
+      const st = S.stockStatus(item.qty);
+      if (statusFilter !== 'all' && st !== statusFilter) return false;
+      if (!q) return true;
+      return [item.brand, item.salt, item.manufacturer, item.pack, item.schedule]
+        .some(v => String(v || '').toLowerCase().includes(q));
+    });
+  }
+
+  function renderFreshness() {
+    setText('stockUpdatedDate', S.formatDate(state.meta.lastStockUpdate));
+    const days = S.daysSince(state.meta.lastStockUpdate);
+    const fresh = $('stockFreshness');
+    if (!fresh) return;
+    if (days === null) fresh.textContent = 'Update date not set';
+    else if (days <= 7) fresh.innerHTML = '<span class="dot" style="color:var(--ok)"></span> Updated ' + (days === 0 ? 'today' : days + (days === 1 ? ' day ago' : ' days ago'));
+    else fresh.innerHTML = '<span class="dot" style="color:var(--warn)"></span> Update overdue (' + days + ' days)';
   }
 
   function renderFeatured() {
@@ -130,32 +183,13 @@
     host.innerHTML = items.length ? items.map(medicineCard).join('') : '';
   }
 
-  function renderStock() {
-    const q = query.trim().toLowerCase();
-    const rows = state.stock.filter(item => {
-      const st = S.stockStatus(item.qty);
-      if (statusFilter !== 'all' && st !== statusFilter) return false;
-      if (!q) return true;
-      return [item.brand, item.salt, item.manufacturer, item.pack, item.schedule]
-        .some(v => String(v || '').toLowerCase().includes(q));
-    });
-
-    setText('stockUpdatedDate', S.formatDate(state.meta.lastStockUpdate));
-    const days = S.daysSince(state.meta.lastStockUpdate);
-    const fresh = $('stockFreshness');
-    if (days === null) fresh.textContent = 'Update date not set';
-    else if (days <= 7) fresh.innerHTML = '<span class="dot" style="color:var(--ok)"></span> Updated ' + (days === 0 ? 'today' : days + (days === 1 ? ' day ago' : ' days ago'));
-    else fresh.innerHTML = '<span class="dot" style="color:var(--warn)"></span> Update overdue (' + days + ' days)';
-
-    // Card / grid view — visually presents each medicine with its pack illustration
-    const cardsHost = $('stockCards');
-    cardsHost.innerHTML = rows.length
-      ? rows.map(medicineCard).join('')
-      : '<div class="med-cards__empty">' + S.esc(S.t('stock.empty', lang)) + '</div>';
-
+  // Whole product list: strictly columnar table with PTR, PTC and MRP (no cards)
+  function renderStockTable() {
     const body = $('stockBody');
+    if (!body) return;
+    const rows = filteredStock();
     if (!rows.length) {
-      body.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:34px;color:var(--muted)">' + S.esc(S.t('stock.empty', lang)) + '</td></tr>';
+      body.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:34px;color:var(--muted)">' + S.esc(S.t('stock.empty', lang)) + '</td></tr>';
     } else {
       body.innerHTML = rows.map(item => {
         const st = S.stockStatus(item.qty);
@@ -174,20 +208,26 @@
           </td>
           <td data-label="Manufacturer"><span class="med-manufacturer">${S.esc(item.manufacturer)}</span></td>
           <td data-label="Pack">${S.esc(item.pack)}</td>
-          <td class="num" data-label="MRP">${S.money(item.mrp)}</td>
+          <td class="num" data-label="PTR (₹)">${S.money(item.ptr)}</td>
+          <td class="num" data-label="PTC (₹)"><strong>${S.money(item.ptc)}</strong></td>
+          <td class="num" data-label="MRP (₹)">${S.money(item.mrp)}</td>
           <td data-label="Availability">${statusBadge(st)} <span class="qty-pill" style="margin-left:6px;color:${st === 'out' ? 'var(--danger)' : 'var(--muted)'}">${Number(item.qty || 0)}</span></td>
           <td class="num" data-label="Details"><button type="button" class="icon-btn" data-med-detail="${S.esc(item.id)}" title="View medicine details" aria-label="View details for ${S.esc(item.brand)}"><svg class="icon icon--sm"><use href="#i-eye"/></svg></button></td>
         </tr>`;
       }).join('');
     }
     $('stockCountText').textContent = S.t('stock.showing', lang) + ' ' + rows.length + ' of ' + state.stock.length + ' ' + S.t('stock.items', lang);
-    applyViewMode();
   }
 
-  function applyViewMode() {
-    $('stockCards').style.display = viewMode === 'cards' ? '' : 'none';
-    $('stockTableWrap').style.display = viewMode === 'table' ? '' : 'none';
-    document.querySelectorAll('.view-btn').forEach(b => b.classList.toggle('is-active', b.dataset.view === viewMode));
+  // Collection page: every medicine shown as an image tile with proper search
+  function renderCollection() {
+    const grid = $('collectionGrid');
+    if (!grid) return;
+    const rows = filteredStock();
+    grid.innerHTML = rows.map(item => medicineCard(item)).join('');
+    const empty = $('collectionEmpty');
+    if (empty) empty.hidden = rows.length > 0;
+    $('collectionCountText').textContent = 'Showing ' + rows.length + ' of ' + state.stock.length + ' products';
   }
 
   function openMedicineDetail(id) {
@@ -212,6 +252,8 @@
             <div><span>${S.esc(S.t('detail.manufacturer', lang))}</span><strong>${S.esc(item.manufacturer)}</strong></div>
             <div><span>${S.esc(S.t('detail.pack', lang))}</span><strong>${S.esc(item.pack)}</strong></div>
             <div><span>${S.esc(S.t('detail.form', lang))}</span><strong>${S.esc(S.medicineForm(item))}</strong></div>
+            <div><span>PTR (₹)</span><strong class="tabular">${S.money(item.ptr)}</strong></div>
+            <div><span>PTC (₹)</span><strong class="tabular">${S.money(item.ptc)}</strong></div>
             <div><span>${S.esc(S.t('detail.mrp', lang))}</span><strong class="tabular">${S.money(item.mrp)}</strong></div>
             <div><span>${S.esc(S.t('detail.availability', lang))}</span><strong class="tabular">${Number(item.qty || 0)} units · ${S.esc(S.t('stock.' + st, lang))}</strong></div>
             <div><span>${S.esc(S.t('detail.updated', lang))}</span><strong>${S.esc(S.formatDate(item.updatedAt || state.meta.lastStockUpdate))}</strong></div>
@@ -229,8 +271,13 @@
       $('globalSearch').value = query;
       statusFilter = 'all';
       $('statusChips').querySelectorAll('.chip').forEach(c => c.classList.toggle('is-active', c.dataset.status === 'all'));
-      renderStock();
-      $('stock').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      renderStockTable();
+      renderCollection();
+      const target = $('collectionGrid') || $('stockTableWrap');
+      if (target) {
+        const sec = target.closest('section');
+        if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     });
   }
   function closeMedicineDetail() { $('medModal').classList.remove('is-open'); }
@@ -257,24 +304,28 @@
     if ($('priceCountText')) $('priceCountText').textContent = 'Showing ' + rows.length + ' of ' + state.prices.length + ' price entries · PTR = purchase price, PTC = patient price';
   }
 
+  function renderStockAndCollection() {
+    renderStockTable();
+    renderCollection();
+  }
+
   function renderAll() {
     state = S.load(KEY);
     applyI18n();
     renderHeaderAndHero();
     renderFeatured();
-    renderStock();
+    renderFreshness();
+    renderStockAndCollection();
     renderDisclosure();
     renderPrices();
   }
 
   // Events
-  $('globalSearch').addEventListener('input', e => { query = e.target.value; renderStock(); });
+  const searchInput = $('globalSearch');
+  if (searchInput) searchInput.addEventListener('input', e => { query = e.target.value; renderStockAndCollection(); });
   const priceSearch = $('priceSearch');
   if (priceSearch) priceSearch.addEventListener('input', e => { priceQuery = e.target.value; renderPrices(); });
-  document.querySelectorAll('.view-btn').forEach(btn => {
-    btn.addEventListener('click', () => { viewMode = btn.dataset.view; applyViewMode(); });
-  });
-  ['stockCards', 'featuredGrid'].forEach(id => {
+  ['featuredGrid', 'collectionGrid', 'stockBody'].forEach(id => {
     const host = $(id);
     if (!host) return;
     host.addEventListener('click', e => {
@@ -287,19 +338,16 @@
       if (btn) { e.preventDefault(); openMedicineDetail(btn.dataset.medDetail); }
     });
   });
-  $('stockBody').addEventListener('click', e => {
-    const btn = e.target.closest('[data-med-detail]');
-    if (btn) openMedicineDetail(btn.dataset.medDetail);
-  });
   $('medModalClose').addEventListener('click', closeMedicineDetail);
   $('medModal').addEventListener('click', e => { if (e.target === $('medModal')) closeMedicineDetail(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMedicineDetail(); });
-  $('statusChips').addEventListener('click', e => {
+  const chips = $('statusChips');
+  if (chips) chips.addEventListener('click', e => {
     const chip = e.target.closest('.chip');
     if (!chip) return;
     statusFilter = chip.dataset.status;
-    $('statusChips').querySelectorAll('.chip').forEach(c => c.classList.toggle('is-active', c === chip));
-    renderStock();
+    chips.querySelectorAll('.chip').forEach(c => c.classList.toggle('is-active', c === chip));
+    renderStockAndCollection();
   });
   document.querySelectorAll('.lang-switch button').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -308,10 +356,11 @@
       renderAll();
     });
   });
-  $('navToggle').addEventListener('click', () => {
+  const navToggle = $('navToggle');
+  if (navToggle) navToggle.addEventListener('click', () => {
     const nav = $('siteNav');
     const open = nav.classList.toggle('is-open');
-    $('navToggle').setAttribute('aria-expanded', String(open));
+    navToggle.setAttribute('aria-expanded', String(open));
   });
   document.querySelectorAll('.site-nav a').forEach(a => {
     a.addEventListener('click', () => $('siteNav').classList.remove('is-open'));
@@ -319,17 +368,19 @@
   window.addEventListener('fsda:data-changed', renderAll);
   window.addEventListener('storage', e => { if (e.key === (KEY || S.STORAGE_KEY)) renderAll(); });
 
-  // Active nav highlight on scroll
-  const links = Array.from(document.querySelectorAll('.site-nav a'));
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      links.forEach(a => a.classList.toggle('is-active', a.getAttribute('href') === '#' + entry.target.id));
+  // Active nav highlight on scroll (main disclosure page only)
+  if (!IS_COLLECTION) {
+    const links = Array.from(document.querySelectorAll('.site-nav a[href^="#"]'));
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        links.forEach(a => a.classList.toggle('is-active', a.getAttribute('href') === '#' + entry.target.id));
+      });
+    }, { rootMargin: '-20% 0px -65% 0px' });
+    ['overview', 'featured', 'stock', 'prices', 'disclosure', 'qr'].forEach(id => {
+      const el = $(id); if (el) observer.observe(el);
     });
-  }, { rootMargin: '-20% 0px -65% 0px' });
-  ['overview', 'featured', 'stock', 'prices', 'disclosure', 'qr'].forEach(id => {
-    const el = $(id); if (el) observer.observe(el);
-  });
+  }
 
   renderAll();
 })();

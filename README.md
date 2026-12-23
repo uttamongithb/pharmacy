@@ -5,8 +5,9 @@ A responsive, offline-ready **frontend-only** demo built for the UP FSDA pharmac
 ## Files
 | File | Purpose |
 |---|---|
-| `index.html` | Public disclosure website — **retail pharmacy** demo (PTR/PTC off by default) |
-| `hospital.html` | Public disclosure website — **hospital / in-patient pharmacy** demo (PTR/PTC featured first) |
+| `index.html` | Public disclosure website — **retail pharmacy** demo (hero → featured → columnar product list → disclosure → QR) |
+| `hospital.html` | Public disclosure website — **hospital / in-patient pharmacy** demo (adds mandatory PTR/PTC price disclosure) |
+| `collection.html` | Separate **Collection** gallery: all product images with a full search field and status filters; `?hospital=1` opens the hospital dataset; reached by **See more** in Featured |
 | `admin.html` | Admin panel (frontend-only, saved in browser); `?hospital=1` opens the hospital dataset |
 | `assets/css/app.css` | Shared design system, responsive layouts, print styles |
 | `assets/js/qr.js` | Dependency-free, working QR generator (verified scannable) |
@@ -17,10 +18,12 @@ A responsive, offline-ready **frontend-only** demo built for the UP FSDA pharmac
 
 ## Public website layout (in order)
 1. **Full-width hero section** — pharmacy photo backdrop, pharmacy name, verified licence/pharmacist/stock summary, counter QR and quick actions
-2. **Two rows of featured medicines** — 8 starred products in a 4 × 2 desktop grid (2 × 4 on mobile), editable from the admin panel
-3. **Complete weekly product list** — all medicines with search, status filters, Cards / Table view and dated update stamp
+2. **Two rows of featured medicines** — 8 starred products in a 4 × 2 desktop grid (2 × 4 on mobile), editable from the admin panel, with a **See more** button that opens `collection.html`
+3. **Complete weekly product list** — strictly **columnar table** (not cards) with Medicine, Manufacturer, Pack, **PTR (₹)**, **PTC (₹)**, MRP, Availability and Details; search, status filters and dated update stamp
 4. **Mandatory disclosure** (licence, holder, premises, registered pharmacist with photo) — plus **Price Disclosure (PTR/PTC)** on `hospital.html`
 5. **Counter QR & verification steps**
+
+`collection.html` (**Collection**) shows every product's image in a responsive gallery with a full-width search field, availability chips, product count, PTR/PTC/MRP and a detail dialog.
 
 ## Public website includes
 - Pharmacy name, Form 20 / Form 21 licence numbers, licence holder, licensed premises address
@@ -35,7 +38,7 @@ A responsive, offline-ready **frontend-only** demo built for the UP FSDA pharmac
 - Compliance dashboard with a 6-point checklist and stock-freshness warning
 - Mandatory disclosure editor with live public preview
 - Pharmacist manager with photo upload (auto-resized)
-- Stock manager: add/edit/delete, inline quantity edit, star up to 8 **featured** medicines, **full-list CSV upload** (Marg / Vyapar / GoFrugal / Tally / eVitalRx exports), downloadable CSV template, live preview before import, CSV export, "Mark stock as updated today". CSV columns: `Brand Name, Salt / Generic, Manufacturer, Pack, MRP, Qty, Schedule, Image, Featured` (extra software columns are ignored; `Featured = Yes` marks items for the two featured rows).
+- Stock manager: add/edit/delete, inline quantity edit, PTR / PTC / MRP editor, star up to 8 **featured** medicines, **full-list CSV upload** (Marg / Vyapar / GoFrugal / Tally / eVitalRx exports), downloadable CSV template, live preview before import, CSV export, "Mark stock as updated today". CSV columns: `Brand Name, Salt / Generic, Manufacturer, Pack, PTR, PTC, MRP, Qty, Schedule, Image, Featured` (extra software columns are ignored; `Featured = Yes` marks items for the two featured rows; blank PTR/PTC are derived from MRP).
 - Hospital price-disclosure toggle and PTR/PTC table editor
 - Counter QR & poster with SVG download and print
 - Settings, JSON backup and demo reset
@@ -46,6 +49,7 @@ Open `index.html` and `admin.html` directly in a browser, or serve the folder:
 python3 -m http.server 8000
 # Retail:   /index.html   +  /admin.html
 # Hospital: /hospital.html +  /admin.html?hospital=1
+# Collection: /collection.html (or /collection.html?hospital=1)
 ```
 The two demos use separate browser-storage keys, so edits in one do not affect the other.
 

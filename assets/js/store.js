@@ -71,6 +71,21 @@
     return pool.slice(0, n);
   }
 
+  // Ensure every stock item carries PTR (purchase price) and PTC (consumer price).
+  // Existing items saved before these columns were added are back-filled from MRP.
+  function normalizePriceFields(item) {
+    const m = Object.assign({}, item);
+    const mrp = Number(m.mrp) || 0;
+    m.ptr = m.ptr == null || m.ptr === '' ? Math.round(mrp * 0.75 * 100) / 100 : Number(m.ptr) || 0;
+    m.ptc = m.ptc == null || m.ptc === '' ? mrp : Number(m.ptc) || 0;
+    return m;
+  }
+
+  function normalizeState(state) {
+    if (state && Array.isArray(state.stock)) state.stock = state.stock.map(normalizePriceFields);
+    return state;
+  }
+
   function medicineForm(item) {
     let key = item && item.imageKey;
     if (!key && item && item.image) {
@@ -195,8 +210,21 @@
     return base;
   }
 
+  function mergePriceRows(state) {
+    (state.stock || []).forEach(m => {
+      const clean = String(m.brand || '').toLowerCase().replace(/\s+(tablet|tablets|capsule|capsules)$/, '');
+      const p = (state.prices || []).find(x => {
+        const b = String(x.brand || '').toLowerCase().replace(/\s+(tablet|tablets|capsule|capsules)$/, '');
+        return b === clean || b.startsWith(clean) || clean.startsWith(b);
+      });
+      if (p) { m.ptr = p.ptr; m.ptc = p.ptc || p.mrp; }
+    });
+    return state;
+  }
+
   function seed(key) {
-    return key === HOSPITAL_KEY ? hospitalSeed() : seedRetail();
+    const s = key === HOSPITAL_KEY ? hospitalSeed() : seedRetail();
+    return normalizeState(mergePriceRows(s));
   }
 
   function load(key) {
@@ -215,13 +243,13 @@
       }
       const parsed = JSON.parse(raw);
       const base = freshSeed();
-      return {
+      return normalizeState({
         pharmacy: Object.assign({}, base.pharmacy, parsed.pharmacy || {}),
         pharmacists: Array.isArray(parsed.pharmacists) ? parsed.pharmacists : base.pharmacists,
         stock: Array.isArray(parsed.stock) ? parsed.stock : base.stock,
         prices: Array.isArray(parsed.prices) ? parsed.prices : base.prices,
         meta: Object.assign({}, base.meta, parsed.meta || {})
-      };
+      });
     } catch (e) {
       memoryState = freshSeed();
       return memoryState;
@@ -468,7 +496,7 @@
   root.FSDAStore = {
     load, save, reset, getLang, setLang, t, esc, money, formatDate, daysSince,
     stockStatus, uid, toast, parseCSV, toCSV, downloadFile, checkStorage, AVATAR_SVG, isoDate,
-    featuredItems, HERO_IMAGE, MEDICINE_IMAGES, MEDICINE_IMAGE_LABELS, inferImageKey, medicineImage, medicineForm,
+    featuredItems, normalizePriceFields, HERO_IMAGE, MEDICINE_IMAGES, MEDICINE_IMAGE_LABELS, inferImageKey, medicineImage, medicineForm,
     STORAGE_KEY, HOSPITAL_KEY
   };
 })(window);

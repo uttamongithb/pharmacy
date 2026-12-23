@@ -229,7 +229,7 @@
         <section class="admin-page" data-page="stock">
           <div class="notice notice--info" style="margin-bottom:16px">
             <svg class="icon"><use href="#i-info"/></svg>
-            <div><strong>Bulk upload + weekly rule:</strong> Export closing stock from Marg, Vyapar, GoFrugal, Tally or eVitalRx as CSV (Excel → Save As CSV) and use <strong>"Upload CSV"</strong> to load the <em>entire medicine list</em> at once. Star up to 8 items (or add a <code>Featured = Yes</code> column in CSV) to show them in the two featured rows on the homepage. Use <strong>"Mark updated today"</strong> after every refresh.</div>
+            <div><strong>Bulk upload + weekly rule:</strong> Export closing stock from Marg, Vyapar, GoFrugal, Tally or eVitalRx as CSV (Excel → Save As CSV) and use <strong>"Upload full list (CSV)"</strong> to load the <em>entire medicine list</em> at once. Include <code>PTR</code> and <code>PTC</code> columns for the columnar product list; star up to 8 items (or add <code>Featured = Yes</code>) for the two featured rows. Use <strong>"Mark updated today"</strong> after every refresh.</div>
           </div>
           <div class="admin-toolbar">
             <div class="admin-toolbar__left">
@@ -257,6 +257,8 @@
                     <th>Medicine / Brand</th>
                     <th>Generic / Salt</th>
                     <th>Manufacturer</th>
+                    <th class="num">PTR (₹)</th>
+                    <th class="num">PTC (₹)</th>
                     <th class="num">MRP (₹)</th>
                     <th class="num">Qty</th>
                     <th>Status</th>

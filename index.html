@@ -56,6 +56,7 @@
       <nav class="site-nav" id="siteNav" aria-label="Primary">
         <a href="#overview" data-i18n="nav.overview">Overview</a>
         <a href="#featured">Featured</a>
+        <a href="collection.html">Collection</a>
         <a href="#stock" data-i18n="nav.stock">Weekly Stock</a>
         <a href="#disclosure" data-i18n="nav.disclosure">Mandatory Disclosure</a>
         <a href="#qr" data-i18n="nav.qr">Counter QR</a>
@@ -126,17 +127,19 @@
             <h2>Featured medicines</h2>
             <p>Popular medicines at this pharmacy · stock refreshed every week. Images are representative pack illustrations.</p>
           </div>
-          <a href="#stock" class="btn btn--ghost btn--sm">View all medicines <svg class="icon icon--sm"><use href="#i-arrow"/></svg></a>
         </div>
         <div class="featured__grid" id="featuredGrid"></div>
+        <div class="featured__more">
+          <a href="collection.html" class="btn btn--primary btn--lg">See more <svg class="icon"><use href="#i-arrow"/></svg></a>
+        </div>
       </section>
 
-      <!-- ============ WHOLE PRODUCT LIST ============ -->
+      <!-- ============ WHOLE PRODUCT LIST (COLUMNAR TABLE WITH PTR / PTC) ============ -->
       <section class="section" id="stock">
         <div class="section-head">
           <div>
             <h2 data-i18n="sec.stock.title">Weekly Medicine Stock</h2>
-            <p data-i18n="sec.stock.sub">Search by brand name, salt / generic name or manufacturer.</p>
+            <p>Full product list in columns with PTR, PTC, MRP and availability. Search by brand, salt / generic or manufacturer.</p>
           </div>
           <div class="stock-stamp"><svg class="icon icon--sm"><use href="#i-refresh"/></svg> <span data-i18n="stock.updated">Last updated</span>: <strong id="stockUpdatedDate">—</strong></div>
         </div>
@@ -157,15 +160,10 @@
               <button type="button" class="chip" data-status="low" data-i18n="stock.low">Low Stock</button>
               <button type="button" class="chip" data-status="out" data-i18n="stock.out">Out of Stock</button>
             </div>
-            <div class="view-toggle" role="group" aria-label="Stock view">
-              <button type="button" class="view-btn is-active" data-view="cards"><svg class="icon icon--sm"><use href="#i-grid"/></svg> Cards</button>
-              <button type="button" class="view-btn" data-view="table"><svg class="icon icon--sm"><use href="#i-file"/></svg> Table</button>
-            </div>
           </div>
           <span class="badge badge--neutral" id="stockFreshness">—</span>
         </div>
-        <div class="med-cards" id="stockCards"></div>
-        <div class="table-wrap" id="stockTableWrap" style="display:none">
+        <div class="table-wrap" id="stockTableWrap">
           <div class="table-scroll">
             <table class="data-table" aria-label="Weekly medicine stock">
               <thead>
@@ -173,6 +171,8 @@
                   <th data-i18n="stock.brand">Medicine / Brand</th>
                   <th data-i18n="stock.manufacturer">Manufacturer</th>
                   <th data-i18n="stock.pack">Pack</th>
+                  <th class="num">PTR (₹)</th>
+                  <th class="num">PTC (₹)</th>
                   <th class="num" data-i18n="stock.mrp">MRP</th>
                   <th data-i18n="stock.availability">Availability</th>
                   <th class="num">Details</th>
@@ -183,8 +183,11 @@
           </div>
           <div class="table-footer">
             <span id="stockCountText">—</span>
-            <span>Images are representative pack illustrations · Weekly stock refresh · Availability at the counter may vary.</span>
+            <span>PTR = Price to Retailer (purchase price) · PTC = Price to Consumer · Images are representative pack illustrations.</span>
           </div>
+        </div>
+        <div style="margin-top:14px;text-align:right">
+          <a href="collection.html" class="btn btn--ghost btn--sm">Browse all product images in Collection <svg class="icon icon--sm"><use href="#i-arrow"/></svg></a>
         </div>
       </section>
 
@@ -265,6 +268,7 @@
           <h4>Quick links</h4>
           <ul>
             <li><a href="#featured">Featured medicines</a></li>
+            <li><a href="collection.html">Collection (all product images)</a></li>
             <li><a href="#stock">Weekly Stock</a></li>
             <li><a href="#disclosure">Mandatory Disclosure</a></li>
             <li><a href="#qr">Counter QR</a></li>

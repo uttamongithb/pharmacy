@@ -227,6 +227,29 @@ h1, h2, h3, h4, p { margin: 0; }
 /* ---------- Public: featured 2-row strip ---------- */
 .featured { padding: 30px 0 10px; scroll-margin-top: 90px; }
 .featured__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.featured__more { display: flex; justify-content: center; margin-top: 22px; }
+
+/* ---------- Public: collection gallery ---------- */
+.collection-head {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+  padding: 30px 34px; margin-top: 8px; border-radius: var(--radius-xl);
+  background: radial-gradient(900px 240px at 0% 0%, #e6f6f1 0%, rgba(230,246,241,0) 70%), var(--surface);
+  border: 1px solid var(--line); box-shadow: var(--shadow-sm);
+}
+.collection-head h1 { font-size: clamp(28px, 3.8vw, 42px); letter-spacing: -.035em; font-weight: 820; margin-top: 12px; }
+.collection-head p { color: var(--muted); font-size: 14.5px; max-width: 680px; margin-top: 8px; line-height: 1.55; }
+.collection-head__meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.collection-search { margin-top: 18px; }
+.search-field--lg { max-width: none; padding: 6px 16px; min-height: 56px; }
+.search-field--lg input { font-size: 16px; }
+.collection-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.med-card__prices {
+  display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; padding-top: 8px;
+  border-top: 1px dashed var(--line); font-size: 11.5px; color: var(--muted);
+}
+.med-card__prices span { display: inline-flex; align-items: baseline; gap: 4px; }
+.med-card__prices small { font-size: 10px; font-weight: 750; letter-spacing: .05em; color: var(--muted-2); }
+.med-card__prices strong { color: var(--ink-2); font-weight: 700; }
 .verify-list { display: grid; gap: 11px; margin-top: 16px; }
 .verify-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,.12); }
 .verify-row:last-child { border-bottom: 0; padding-bottom: 0; }
@@ -616,6 +639,7 @@ tr:hover .med-thumb { transform: translateY(-1px); box-shadow: var(--shadow-sm);
   .hero__banner { grid-template-columns: 1fr; padding: 34px; }
   .hero__verify { justify-self: stretch; max-width: none; }
   .featured__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .collection-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .disclosure-grid, .dash-grid, .split-2, .poster-grid { grid-template-columns: 1fr; }
   .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .med-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -652,7 +676,8 @@ tr:hover .med-thumb { transform: translateY(-1px); box-shadow: var(--shadow-sm);
   .topbar { padding: 12px 16px; }
   .topbar__crumb, .save-pill { display: none; }
   .stat-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
-  .med-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .med-cards, .collection-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .collection-head { padding: 24px 20px; }
   .med-card__salt { min-height: 0; }
   .stat { padding: 14px; }
   .stat__value { font-size: 20px; }
