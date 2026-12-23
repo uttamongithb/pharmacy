@@ -1,0 +1,46 @@
+# Pharmacy Mandatory Disclosure Website — Frontend Demo
+
+A responsive, offline-ready **frontend-only** demo built for the UP FSDA pharmacy website requirement (order dated 1 Oct 2026, effective 1 Nov 2026; circular reported as `FSDA/OC/2026-27/3208`).
+
+## Files
+| File | Purpose |
+|---|---|
+| `index.html` | Public disclosure website (customer-facing) |
+| `admin.html` | Admin panel (frontend-only, saved in browser) |
+| `assets/css/app.css` | Shared design system, responsive layouts, print styles |
+| `assets/js/qr.js` | Dependency-free, working QR generator (verified scannable) |
+| `assets/js/store.js` | Shared demo data, localStorage/in-memory persistence, CSV helpers, EN/HI labels |
+| `assets/js/public.js` | Public page rendering, medicine search, status filters, language switch |
+| `assets/js/admin.js` | Dashboard, disclosure form, pharmacists, stock manager, price disclosure, QR poster, settings |
+
+## Public website includes
+- Pharmacy name, Form 20 / Form 21 licence numbers, licence holder, licensed premises address
+- Registered pharmacist(s) with name, registration number and photo
+- Searchable **weekly medicine stock** with brand, salt/generic, manufacturer, pack, MRP, availability and dated "Last updated" stamp
+- Optional **hospital / in-patient price disclosure** table (manufacturer, brand, generic, PTR, PTC, MRP)
+- Real, scannable counter QR code + printable A4/A5 poster
+- English / हिन्दी language toggle, mobile-first responsive layout, print stylesheet
+
+## Admin panel includes
+- Compliance dashboard with a 6-point checklist and stock-freshness warning
+- Mandatory disclosure editor with live public preview
+- Pharmacist manager with photo upload (auto-resized)
+- Stock manager: add/edit/delete, inline quantity edit, **CSV import** (Marg / Vyapar / GoFrugal / eVitalRx exports), CSV export, "Mark stock as updated today"
+- Hospital price-disclosure toggle and PTR/PTC table editor
+- Counter QR & poster with SVG download and print
+- Settings, JSON backup and demo reset
+
+## Run locally
+Open `index.html` and `admin.html` directly in a browser, or serve the folder:
+```bash
+python3 -m http.server 8000
+# http://localhost:8000/index.html
+# http://localhost:8000/admin.html
+```
+
+## Important before going live
+1. **Frontend only:** data is stored in the browser via `localStorage` (with an in-memory fallback for sandboxed previews). You must add a backend API, authentication, HTTPS and backups.
+2. **Demo data:** all licence numbers, pharmacist details, medicines and prices are sample entries. Replace with the pharmacy's real drug licence details.
+3. **Verify the circular:** press reports differ slightly on some requirements (e.g. whether standalone retail stores must publish PTR/PTC, exact stock detail and QR vs app). Confirm the exact order with the district Drug Inspector.
+4. **Disclosure site, not an online pharmacy:** do not add medicine ordering or prescription uploads without the separate legal approvals required for online sale of drugs.
+5. This demo is general information, not legal advice.

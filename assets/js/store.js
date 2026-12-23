@@ -1,0 +1,362 @@
+/* ==========================================================================
+   Shared data layer, helpers, demo seed data and bilingual labels.
+   Frontend-only: data is saved in this browser (localStorage, with an
+   in-memory fallback for sandboxed iframes). Connect a backend API to go live.
+   ========================================================================== */
+(function (root) {
+  'use strict';
+
+  const STORAGE_KEY = 'fsda_pharmacy_demo_v1';
+  const LANG_KEY = 'fsda_pharmacy_lang';
+
+  // In-memory fallback if localStorage is blocked (e.g. opaque-origin iframe)
+  let memoryState = null;
+  let storageWorks = null;
+  function checkStorage() {
+    if (storageWorks !== null) return storageWorks;
+    try {
+      const k = '__fsda_probe__';
+      root.localStorage.setItem(k, '1');
+      root.localStorage.removeItem(k);
+      storageWorks = true;
+    } catch (e) {
+      storageWorks = false;
+    }
+    return storageWorks;
+  }
+
+  function isoDate(offsetDays) {
+    const d = new Date();
+    d.setDate(d.getDate() + (offsetDays || 0));
+    return d.toISOString().slice(0, 10);
+  }
+
+  const AVATAR_SVG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+      <rect width="160" height="160" fill="#e6f5f1"/>
+      <circle cx="80" cy="62" r="28" fill="#0d7a68" opacity="0.85"/>
+      <path d="M26 152c0-30 24-52 54-52s54 22 54 52" fill="#0d7a68" opacity="0.85"/>
+      <path d="M80 44v36M62 62h36" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+    </svg>`
+  );
+
+  function seed() {
+    const updated = isoDate(-1);
+    return {
+      pharmacy: {
+        name: 'Sharma Medical Store',
+        legalName: 'M/s Sharma Medical Store',
+        licence20: '20-B/MTH/2024/1086',
+        licence21: '21-B/MTH/2024/1086',
+        holder: 'Rajesh Sharma',
+        address: 'Near Dampier Park, Station Road, Mathura, Uttar Pradesh – 281001',
+        phone: '0565-2440186',
+        whatsapp: '9811001234',
+        hours: 'Mon–Sun · 8:00 AM – 10:00 PM',
+        url: 'https://sharmamedicals.in',
+        updateDay: 'Monday',
+        priceDisclosureEnabled: true
+      },
+      pharmacists: [
+        {
+          id: 'ph-1',
+          name: 'R.Ph. Anjali Sharma',
+          regNo: 'UP-PC/2019/04821',
+          council: 'Uttar Pradesh State Pharmacy Council',
+          photo: AVATAR_SVG
+        }
+      ],
+      stock: [
+        { id: 'm1', brand: 'Dolo 650 Tablet', salt: 'Paracetamol 650mg', manufacturer: 'Micro Labs Ltd', pack: 'Strip of 15', mrp: 30.18, qty: 240, schedule: 'OTC', updatedAt: updated },
+        { id: 'm2', brand: 'Calpol 500 Tablet', salt: 'Paracetamol 500mg', manufacturer: 'GSK Pharmaceuticals', pack: 'Strip of 15', mrp: 23.50, qty: 180, schedule: 'OTC', updatedAt: updated },
+        { id: 'm3', brand: 'Augmentin 625 Duo', salt: 'Amoxicillin + Clavulanic Acid', manufacturer: 'GSK Pharmaceuticals', pack: 'Strip of 10', mrp: 223.68, qty: 64, schedule: 'H', updatedAt: updated },
+        { id: 'm4', brand: 'Azithral 500 Tablet', salt: 'Azithromycin 500mg', manufacturer: 'Alembic Pharmaceuticals', pack: 'Strip of 5', mrp: 132.60, qty: 42, schedule: 'H', updatedAt: updated },
+        { id: 'm5', brand: 'Pan 40 Tablet', salt: 'Pantoprazole 40mg', manufacturer: 'Alkem Laboratories', pack: 'Strip of 15', mrp: 169.00, qty: 95, schedule: 'H', updatedAt: updated },
+        { id: 'm6', brand: 'Glycomet 500 SR', salt: 'Metformin 500mg SR', manufacturer: 'USV Pvt Ltd', pack: 'Strip of 20', mrp: 62.40, qty: 120, schedule: 'H', updatedAt: updated },
+        { id: 'm7', brand: 'Atorva 10 Tablet', salt: 'Atorvastatin 10mg', manufacturer: 'Zydus Cadila', pack: 'Strip of 15', mrp: 108.50, qty: 8, schedule: 'H', updatedAt: updated },
+        { id: 'm8', brand: 'Cetzine 10 Tablet', salt: 'Cetirizine 10mg', manufacturer: 'Dr. Reddy’s Labs', pack: 'Strip of 10', mrp: 35.70, qty: 150, schedule: 'OTC', updatedAt: updated },
+        { id: 'm9', brand: 'Shelcal 500 Tablet', salt: 'Calcium + Vitamin D3', manufacturer: 'Torrent Pharmaceuticals', pack: 'Strip of 15', mrp: 141.30, qty: 76, schedule: 'OTC', updatedAt: updated },
+        { id: 'm10', brand: 'Uprise D3 60K', salt: 'Cholecalciferol 60000 IU', manufacturer: 'Alkem Laboratories', pack: 'Capsule of 4', mrp: 124.00, qty: 0, schedule: 'OTC', updatedAt: updated },
+        { id: 'm11', brand: 'Electral ORS Sachet', salt: 'Oral Rehydration Salts', manufacturer: 'FDC Ltd', pack: 'Sachet of 21.8g', mrp: 22.00, qty: 300, schedule: 'OTC', updatedAt: updated },
+        { id: 'm12', brand: 'Lantus Solostar 100IU', salt: 'Insulin Glargine', manufacturer: 'Sanofi India Ltd', pack: 'Prefilled pen 3ml', mrp: 1350.00, qty: 6, schedule: 'H', updatedAt: updated },
+        { id: 'm13', brand: 'Telma 40 Tablet', salt: 'Telmisartan 40mg', manufacturer: 'Glenmark Pharmaceuticals', pack: 'Strip of 15', mrp: 188.40, qty: 54, schedule: 'H', updatedAt: updated },
+        { id: 'm14', brand: 'Ecosprin 75 Tablet', salt: 'Aspirin 75mg', manufacturer: 'USV Pvt Ltd', pack: 'Strip of 14', mrp: 25.90, qty: 90, schedule: 'H', updatedAt: updated },
+        { id: 'm15', brand: 'Crocin Advance 500', salt: 'Paracetamol 500mg', manufacturer: 'Haleon India', pack: 'Strip of 15', mrp: 26.50, qty: 210, schedule: 'OTC', updatedAt: updated },
+        { id: 'm16', brand: 'Digene Gel 200ml', salt: 'Antacid + Simethicone', manufacturer: 'Abbott India Ltd', pack: 'Bottle of 200ml', mrp: 152.00, qty: 22, schedule: 'OTC', updatedAt: updated },
+        { id: 'm17', brand: 'Revital H Capsule', salt: 'Multivitamin + Ginseng', manufacturer: 'Sun Pharmaceutical', pack: 'Strip of 15', mrp: 198.00, qty: 35, schedule: 'OTC', updatedAt: updated },
+        { id: 'm18', brand: 'Nebivol 5 Tablet', salt: 'Nebivolol 5mg', manufacturer: 'Ajanta Pharma Ltd', pack: 'Strip of 10', mrp: 104.20, qty: 0, schedule: 'H', updatedAt: updated },
+        { id: 'm19', brand: 'Ventorlin Inhaler', salt: 'Salbutamol 100mcg', manufacturer: 'GSK Pharmaceuticals', pack: 'Metered dose inhaler', mrp: 168.75, qty: 9, schedule: 'H', updatedAt: updated },
+        { id: 'm20', brand: 'Calpol 250 Suspension', salt: 'Paracetamol 250mg/5ml', manufacturer: 'GSK Pharmaceuticals', pack: 'Bottle of 60ml', mrp: 56.80, qty: 48, schedule: 'OTC', updatedAt: updated }
+      ],
+      prices: [
+        { id: 'p1', manufacturer: 'GSK Pharmaceuticals', brand: 'Augmentin 625 Duo', generic: 'Amoxicillin + Clavulanic Acid', ptr: 168.40, ptc: 223.68, mrp: 223.68 },
+        { id: 'p2', manufacturer: 'Sanofi India Ltd', brand: 'Lantus Solostar 100IU', generic: 'Insulin Glargine', ptr: 1012.50, ptc: 1350.00, mrp: 1350.00 },
+        { id: 'p3', manufacturer: 'Alkem Laboratories', brand: 'Pan 40 Tablet', generic: 'Pantoprazole 40mg', ptr: 124.60, ptc: 169.00, mrp: 169.00 },
+        { id: 'p4', manufacturer: 'Micro Labs Ltd', brand: 'Dolo 650 Tablet', generic: 'Paracetamol 650mg', ptr: 22.30, ptc: 30.18, mrp: 30.18 },
+        { id: 'p5', manufacturer: 'Glenmark Pharmaceuticals', brand: 'Telma 40 Tablet', generic: 'Telmisartan 40mg', ptr: 139.10, ptc: 188.40, mrp: 188.40 },
+        { id: 'p6', manufacturer: 'USV Pvt Ltd', brand: 'Glycomet 500 SR', generic: 'Metformin 500mg SR', ptr: 46.80, ptc: 62.40, mrp: 62.40 }
+      ],
+      meta: {
+        lastStockUpdate: updated,
+        notice: 'Published for transparency as per UP FSDA directions. This is an information website, not an online medicine shop.'
+      }
+    };
+  }
+
+  function load() {
+    if (!checkStorage()) {
+      if (!memoryState) memoryState = seed();
+      return memoryState;
+    }
+    try {
+      const raw = root.localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        const fresh = seed();
+        root.localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+        return fresh;
+      }
+      const parsed = JSON.parse(raw);
+      const base = seed();
+      return {
+        pharmacy: Object.assign({}, base.pharmacy, parsed.pharmacy || {}),
+        pharmacists: Array.isArray(parsed.pharmacists) ? parsed.pharmacists : base.pharmacists,
+        stock: Array.isArray(parsed.stock) ? parsed.stock : base.stock,
+        prices: Array.isArray(parsed.prices) ? parsed.prices : base.prices,
+        meta: Object.assign({}, base.meta, parsed.meta || {})
+      };
+    } catch (e) {
+      memoryState = seed();
+      return memoryState;
+    }
+  }
+
+  function save(state) {
+    if (checkStorage()) {
+      try { root.localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      catch (e) { memoryState = state; return false; }
+    } else {
+      memoryState = state;
+    }
+    root.dispatchEvent(new CustomEvent('fsda:data-changed', { detail: state }));
+    return true;
+  }
+
+  function reset() {
+    const fresh = seed();
+    if (checkStorage()) {
+      try { root.localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    }
+    memoryState = fresh;
+    save(fresh);
+    return fresh;
+  }
+
+  function getLang() {
+    if (!checkStorage()) return 'en';
+    try { return root.localStorage.getItem(LANG_KEY) || 'en'; } catch (e) { return 'en'; }
+  }
+  function setLang(lang) {
+    if (checkStorage()) {
+      try { root.localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+    }
+  }
+
+  const I18N = {
+    en: {
+      'top.strip': 'UP FSDA Mandatory Public Disclosure · Self-declaration website',
+      'nav.overview': 'Overview',
+      'nav.disclosure': 'Mandatory Disclosure',
+      'nav.stock': 'Weekly Stock',
+      'nav.prices': 'Price Disclosure',
+      'nav.qr': 'Counter QR',
+      'hero.eyebrow': 'Licensed Retail Pharmacy · Mathura, UP',
+      'hero.subtitle': 'Verify our licence, registered pharmacist and current medicine stock before you buy.',
+      'hero.call': 'Call Pharmacy',
+      'hero.stockBtn': 'Check Stock',
+      'card.licence': 'Verified Licence',
+      'card.pharmacist': 'Registered Pharmacist',
+      'card.stock': 'Weekly Stock',
+      'card.hours': 'Opening Hours',
+      'sec.disclosure.title': 'Mandatory Disclosure',
+      'sec.disclosure.sub': 'Details published as required by the Uttar Pradesh Food Safety and Drug Administration order.',
+      'sec.stock.title': 'Weekly Medicine Stock',
+      'sec.stock.sub': 'Search by brand name, salt / generic name or manufacturer.',
+      'sec.prices.title': 'Price Disclosure (Hospital / In-patient Pharmacies)',
+      'sec.prices.sub': 'Purchase price (PTR) and price to consumer (PTC) for hospital-based and in-patient pharmacies.',
+      'sec.qr.title': 'Verify at the Counter',
+      'sec.qr.sub': 'Scan the QR code displayed at our billing counter to open this disclosure page instantly.',
+      'stock.search': 'Search medicines, salts or manufacturers…',
+      'stock.all': 'All',
+      'stock.in': 'In Stock',
+      'stock.low': 'Low Stock',
+      'stock.out': 'Out of Stock',
+      'stock.updated': 'Last updated',
+      'stock.brand': 'Medicine / Brand',
+      'stock.manufacturer': 'Manufacturer',
+      'stock.pack': 'Pack',
+      'stock.mrp': 'MRP',
+      'stock.availability': 'Availability',
+      'stock.empty': 'No medicines match your search.',
+      'stock.showing': 'Showing',
+      'stock.items': 'items',
+      'disclosure.pharmacy': 'Pharmacy & Licence',
+      'disclosure.pharmacist': 'Registered Pharmacist',
+      'disclosure.licenceNo': 'Drug Licence Number(s)',
+      'disclosure.holder': 'Licence Holder',
+      'disclosure.premises': 'Licensed Premises Address',
+      'disclosure.regNo': 'Registration Number',
+      'disclosure.council': 'State Pharmacy Council',
+      'footer.disclaimer': 'This is a self-disclosure website, not an online medicine shop. Prescription medicines are dispensed only against a valid prescription of a Registered Medical Practitioner by a registered pharmacist. Please confirm the exact requirements of the order with your Drug Inspector.'
+    },
+    hi: {
+      'top.strip': 'उप्र FSDA अनिवार्य सार्वजनिक प्रकटीकरण · स्व-घोषणा वेबसाइट',
+      'nav.overview': 'सारांश',
+      'nav.disclosure': 'अनिवार्य विवरण',
+      'nav.stock': 'साप्ताहिक स्टॉक',
+      'nav.prices': 'मूल्य विवरण',
+      'nav.qr': 'काउंटर QR',
+      'hero.eyebrow': 'लाइसेंस प्राप्त रिटेल फार्मेसी · मथुरा, उप्र',
+      'hero.subtitle': 'खरीदने से पहले हमारा लाइसेंस, पंजीकृत फार्मासिस्ट और वर्तमान दवा स्टॉक जाँचें।',
+      'hero.call': 'कॉल करें',
+      'hero.stockBtn': 'स्टॉक देखें',
+      'card.licence': 'सत्यापित लाइसेंस',
+      'card.pharmacist': 'पंजीकृत फार्मासिस्ट',
+      'card.stock': 'साप्ताहिक स्टॉक',
+      'card.hours': 'खुलने के समय',
+      'sec.disclosure.title': 'अनिवार्य प्रकटीकरण',
+      'sec.disclosure.sub': 'उत्तर प्रदेश खाद्य सुरक्षा तथा औषधि प्रशासन के आदेशानुसार प्रकाशित विवरण।',
+      'sec.stock.title': 'साप्ताहिक दवा स्टॉक',
+      'sec.stock.sub': 'ब्रांड नाम, नमक / जeneric नाम या निर्माता से खोजें।',
+      'sec.prices.title': 'मूल्य प्रकटीकरण (अस्पताल / इन-पेशेंट फार्मेसी)',
+      'sec.prices.sub': 'अस्पताल परिसर में संचालित फार्मेसियों के लिए क्रय मूल्य (PTR) और ग्राहक मूल्य (PTC)।',
+      'sec.qr.title': 'काउंटर पर सत्यापित करें',
+      'sec.qr.sub': 'इस विवरण पेज को सीधे खोलने के लिए बिलिंग काउंटर पर लगा QR कोड स्कैन करें।',
+      'stock.search': 'दवा, नमक या निर्माता खोजें…',
+      'stock.all': 'सभी',
+      'stock.in': 'स्टॉक में',
+      'stock.low': 'कम स्टॉक',
+      'stock.out': 'स्टॉक समाप्त',
+      'stock.updated': 'अंतिम अपडेट',
+      'stock.brand': 'दवा / ब्रांड',
+      'stock.manufacturer': 'निर्माता',
+      'stock.pack': 'पैक',
+      'stock.mrp': 'MRP',
+      'stock.availability': 'उपलब्धता',
+      'stock.empty': 'आपकी खोज से मेल खाने वाली कोई दवा नहीं मिली।',
+      'stock.showing': 'दिखाए जा रहे',
+      'stock.items': 'आइटम',
+      'disclosure.pharmacy': 'फार्मेसी तथा लाइसेंस',
+      'disclosure.pharmacist': 'पंजीकृत फार्मासिस्ट',
+      'disclosure.licenceNo': 'औषधि लाइसेंस संख्या',
+      'disclosure.holder': 'लाइसेंस धारक',
+      'disclosure.premises': 'लाइसेंस प्राप्त परिसर का पता',
+      'disclosure.regNo': 'पंजीकरण संख्या',
+      'disclosure.council': 'राज्य फार्मेसी परिषद',
+      'footer.disclaimer': 'यह एक स्व-प्रकटीकरण वेबसाइट है, ऑनलाइन दवा बिक्री की दुकान नहीं। prescription दवाएँ केवल पंजीकृत चिकित्सक के वैध पर्चे पर पंजीकृत फार्मासिस्ट द्वारा दी जाती हैं। आदेश की सटीक शर्तें अपने ड्रग इंस्पेक्टर से पुष्टि करें।'
+    }
+  };
+
+  function t(key, lang) {
+    return (I18N[lang || getLang()] || I18N.en)[key] || I18N.en[key] || key;
+  }
+
+  // ---------- Utilities ----------
+  function esc(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function money(value) {
+    const n = Number(value || 0);
+    return '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function formatDate(iso) {
+    if (!iso) return '—';
+    const parts = String(iso).split('-').map(Number);
+    if (parts.length !== 3 || parts.some(isNaN)) return String(iso);
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return parts[2] + ' ' + months[parts[1] - 1] + ' ' + parts[0];
+  }
+  function daysSince(iso) {
+    if (!iso) return null;
+    const d = new Date(iso + 'T00:00:00');
+    if (isNaN(d.getTime())) return null;
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.round((today - d) / 86400000);
+  }
+  function stockStatus(qty) {
+    const q = Number(qty || 0);
+    if (q <= 0) return 'out';
+    if (q <= 10) return 'low';
+    return 'in';
+  }
+  function uid(prefix) {
+    return (prefix || 'id') + '-' + Math.random().toString(36).slice(2, 9);
+  }
+  function toast(message, type) {
+    let host = document.getElementById('toastHost');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'toastHost';
+      host.className = 'toast-host';
+      document.body.appendChild(host);
+    }
+    while (host.children.length >= 3) host.firstElementChild.remove();
+    const el = document.createElement('div');
+    el.className = 'toast toast--' + (type || 'success');
+    el.innerHTML = `<span class="toast__icon">${type === 'error' ? '!' : '✓'}</span><span>${esc(message)}</span>`;
+    host.appendChild(el);
+    setTimeout(() => { el.classList.add('is-leaving'); setTimeout(() => el.remove(), 250); }, 3200);
+  }
+
+  // RFC-4180-ish CSV parser (handles quotes, commas inside quotes, CRLF, BOM)
+  function parseCSV(text) {
+    const str = String(text || '').replace(/^\uFEFF/, '');
+    const rows = [];
+    let row = [], cell = '', quoted = false;
+    for (let i = 0; i < str.length; i++) {
+      const c = str[i];
+      if (quoted) {
+        if (c === '"') {
+          if (str[i + 1] === '"') { cell += '"'; i++; }
+          else quoted = false;
+        } else cell += c;
+      } else if (c === '"') {
+        quoted = true;
+      } else if (c === ',') {
+        row.push(cell.trim()); cell = '';
+      } else if (c === '\n' || c === '\r') {
+        if (c === '\r' && str[i + 1] === '\n') i++;
+        row.push(cell.trim());
+        if (row.some(v => v !== '')) rows.push(row);
+        row = []; cell = '';
+      } else cell += c;
+    }
+    row.push(cell.trim());
+    if (row.some(v => v !== '')) rows.push(row);
+    return rows;
+  }
+
+  function toCSV(headers, rows) {
+    const quote = v => {
+      const s = String(v == null ? '' : v);
+      return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    };
+    return [headers.map(quote).join(',')].concat(rows.map(r => r.map(quote).join(','))).join('\r\n');
+  }
+
+  function downloadFile(content, filename, mime) {
+    const blob = new Blob([content], { type: mime || 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  root.FSDAStore = {
+    load, save, reset, getLang, setLang, t, esc, money, formatDate, daysSince,
+    stockStatus, uid, toast, parseCSV, toCSV, downloadFile, checkStorage, AVATAR_SVG, isoDate
+  };
+})(window);
