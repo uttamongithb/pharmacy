@@ -60,6 +60,10 @@
 
       <div class="sidebar__foot">
         <a href="index.html" class="sidebar__view"><svg class="icon icon--sm"><use href="#i-eye"/></svg> View Public Website</a>
+        <div style="display:flex;gap:6px">
+          <a href="admin.html" class="btn btn--ghost btn--sm" style="flex:1;padding:6px 4px;font-size:11.5px" id="switchRetail">Retail demo</a>
+          <a href="admin.html?hospital=1" class="btn btn--ghost btn--sm" style="flex:1;padding:6px 4px;font-size:11.5px" id="switchHospital">Hospital demo</a>
+        </div>
         <div class="sidebar__demo"><strong>Frontend-only demo</strong>Changes are saved in this browser only. Connect an API + login before using with real pharmacy data.</div>
       </div>
     </aside>
@@ -87,7 +91,8 @@
         <section class="admin-page is-active" data-page="dashboard">
           <div class="welcome">
             <div>
-              <span style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#86d9c1;font-weight:750">UP FSDA Mandatory Disclosure</span>
+              <span id="modeBadge" style="display:none;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#ffe0a3;font-weight:800">Hospital / In-patient Pharmacy Mode · PTR &amp; PTC Mandatory</span>
+              <span id="retailBadge" style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#86d9c1;font-weight:750">UP FSDA Mandatory Disclosure · Retail Pharmacy</span>
               <h2 id="welcomeName">Sharma Medical Store</h2>
               <p>Keep your licence details, pharmacist information and weekly stock current. Everything published here appears instantly on the public disclosure website.</p>
             </div>

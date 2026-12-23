@@ -360,6 +360,13 @@ tr:hover .med-thumb { transform: translateY(-1px); box-shadow: var(--shadow-sm);
 .qty-pill { font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .table-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 18px; background: var(--surface-2); border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); flex-wrap: wrap; }
 
+/* Hospital "How to read PTR / PTC" cards */
+.howto-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.howto-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow-xs); }
+.howto-card__num { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .07em; color: var(--primary-dark); background: var(--primary-soft); padding: 3px 8px; border-radius: 6px; margin-bottom: 9px; }
+.howto-card strong { display: block; font-size: 13.5px; font-weight: 730; }
+.howto-card p { font-size: 12.5px; color: var(--muted); margin-top: 5px; line-height: 1.5; }
+
 /* QR section */
 .qr-panel { display: grid; grid-template-columns: 260px 1fr; gap: 28px; align-items: center; padding: 28px; }
 .qr-frame { background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 18px; text-align: center; box-shadow: var(--shadow-sm); }
@@ -605,6 +612,7 @@ tr:hover .med-thumb { transform: translateY(-1px); box-shadow: var(--shadow-sm);
   .med-image-choice { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .kv-grid, .form-grid, .form-grid--3, .site-footer__grid { grid-template-columns: 1fr; }
   .search-field__hint { display: none; }
+  .howto-grid { grid-template-columns: 1fr; }
   .qr-panel { grid-template-columns: 1fr; padding: 20px; }
   .qr-frame svg { max-width: 160px; }
   .admin-content { padding: 18px 16px 40px; }

@@ -6,7 +6,13 @@
   'use strict';
   const S = window.FSDAStore;
   const QR = window.FSDAQR;
-  let state = S.load();
+  const HOSPITAL_MODE = /[?&]hospital=1/.test(window.location.search) || document.body.dataset.mode === 'hospital';
+  if (HOSPITAL_MODE) {
+    document.body.dataset.mode = 'hospital';
+    document.body.dataset.storeKey = S.HOSPITAL_KEY;
+  }
+  const KEY = document.body.dataset.storeKey || null;
+  let state = S.load(KEY);
   let currentPage = 'dashboard';
   let editingPharmacistId = null;
   let pharmacistPhotoData = S.AVATAR_SVG;
@@ -27,7 +33,7 @@
   };
 
   function persist(message) {
-    state = S.save(state);
+    state = S.save(state, KEY);
     syncSavePill();
     if (message) S.toast(message);
     renderAll();
@@ -504,7 +510,7 @@
     renderAll();
   }
   function renderAll() {
-    state = S.load();
+    state = S.load(KEY);
     syncSavePill();
     renderDashboard();
     renderPharmacists();
@@ -711,13 +717,26 @@
   });
   $('resetDemoBtn').addEventListener('click', () => {
     confirmModal('Reset demo data?', 'This will replace all changes in this browser with the original sample pharmacy data.', () => {
-      S.reset();
+      S.reset(KEY);
       resetPharmacistForm();
       fillDisclosureForm();
       renderAll();
       S.toast('Demo data restored');
     });
   });
+
+  // Mode-specific framing and cross-links
+  if (HOSPITAL_MODE) {
+    $('modeBadge').style.display = 'inline-block';
+    $('retailBadge').style.display = 'none';
+    document.querySelectorAll('.topbar__right a').forEach(a => { a.href = 'hospital.html'; });
+    $('switchHospital').classList.add('btn--primary');
+    $('switchRetail').classList.remove('btn--primary');
+    $('pageCrumb').textContent = $('pageCrumb').textContent ? $('pageCrumb').textContent : 'Admin / Hospital';
+  } else {
+    $('switchRetail').classList.add('btn--primary');
+    $('switchHospital').classList.remove('btn--primary');
+  }
 
   // Init from hash
   const hash = (window.location.hash || '').replace('#', '');

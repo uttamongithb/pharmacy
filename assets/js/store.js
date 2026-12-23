@@ -7,6 +7,7 @@
   'use strict';
 
   const STORAGE_KEY = 'fsda_pharmacy_demo_v1';
+  const HOSPITAL_KEY = 'fsda_hospital_demo_v1';
   const LANG_KEY = 'fsda_pharmacy_lang';
 
   // In-memory fallback if localStorage is blocked (e.g. opaque-origin iframe)
@@ -85,7 +86,7 @@
     </svg>`
   );
 
-  function seed() {
+  function seedRetail() {
     const updated = isoDate(-1);
     return {
       pharmacy: {
@@ -100,7 +101,7 @@
         hours: 'Mon–Sun · 8:00 AM – 10:00 PM',
         url: 'https://sharmamedicals.in',
         updateDay: 'Monday',
-        priceDisclosureEnabled: true
+        priceDisclosureEnabled: false
       },
       pharmacists: [
         {
@@ -148,20 +149,65 @@
     };
   }
 
-  function load() {
+  function hospitalSeed() {
+    const base = seed();
+    const updated = isoDate(-1);
+    base.pharmacy = Object.assign({}, base.pharmacy, {
+      name: 'City Hospital Pharmacy',
+      legalName: 'City Hospital Pharmacy – In-patient Drug Store',
+      licence20: '20-B/MTH/2023/2419',
+      licence21: '21-B/MTH/2023/2419',
+      holder: 'City Hospital & Research Centre Ltd',
+      address: 'City Hospital Campus, Dampier Park Road, Mathura, Uttar Pradesh – 281001',
+      phone: '0565-2442200',
+      whatsapp: '9811202200',
+      hours: '24 × 7 · In-patient & Emergency Counter',
+      url: 'https://cityhospitalpharmacy.in',
+      updateDay: 'Monday',
+      priceDisclosureEnabled: true,
+      mode: 'hospital'
+    });
+    base.prices = [
+      { id: 'p1', manufacturer: 'GSK Pharmaceuticals', brand: 'Augmentin 625 Duo Tablets', generic: 'Amoxicillin + Clavulanic Acid 625mg', ptr: 168.40, ptc: 223.68, mrp: 223.68 },
+      { id: 'p2', manufacturer: 'Sanofi India Ltd', brand: 'Lantus Solostar 100IU Pen', generic: 'Insulin Glargine 100IU/ml', ptr: 1012.50, ptc: 1350.00, mrp: 1350.00 },
+      { id: 'p3', manufacturer: 'Alkem Laboratories', brand: 'Pan 40 Tablets', generic: 'Pantoprazole 40mg', ptr: 124.60, ptc: 169.00, mrp: 169.00 },
+      { id: 'p4', manufacturer: 'Micro Labs Ltd', brand: 'Dolo 650 Tablets', generic: 'Paracetamol 650mg', ptr: 22.30, ptc: 30.18, mrp: 30.18 },
+      { id: 'p5', manufacturer: 'Glenmark Pharmaceuticals', brand: 'Telma 40 Tablets', generic: 'Telmisartan 40mg', ptr: 139.10, ptc: 188.40, mrp: 188.40 },
+      { id: 'p6', manufacturer: 'USV Pvt Ltd', brand: 'Glycomet 500 SR', generic: 'Metformin 500mg SR', ptr: 46.80, ptc: 62.40, mrp: 62.40 },
+      { id: 'p7', manufacturer: 'Alembic Pharmaceuticals', brand: 'Azithral 500 Tablets', generic: 'Azithromycin 500mg', ptr: 98.40, ptc: 132.60, mrp: 132.60 },
+      { id: 'p8', manufacturer: 'Abbott India Ltd', brand: 'Digene Gel 200ml', generic: 'Antacid + Simethicone', ptr: 112.00, ptc: 152.00, mrp: 152.00 },
+      { id: 'p9', manufacturer: 'FDC Ltd', brand: 'Electral ORS Sachet', generic: 'Oral Rehydration Salts', ptr: 16.20, ptc: 22.00, mrp: 22.00 },
+      { id: 'p10', manufacturer: 'Sun Pharmaceutical', brand: 'Revital H Capsules', generic: 'Multivitamin + Ginseng', ptr: 146.80, ptc: 198.00, mrp: 198.00 }
+    ];
+    base.stock.forEach(m => { m.updatedAt = updated; });
+    base.meta = {
+      lastStockUpdate: updated,
+      priceListUpdate: updated,
+      notice: 'Mandatory self-disclosure for a hospital / in-patient pharmacy under UP FSDA directions. PTR and PTC are shown for transparency; this is not an online medicine shop.'
+    };
+    return base;
+  }
+
+  function seed(key) {
+    return key === HOSPITAL_KEY ? hospitalSeed() : seedRetail();
+  }
+
+  function load(key) {
+    const storeKey = key || STORAGE_KEY;
+    const freshSeed = () => seed(storeKey);
     if (!checkStorage()) {
-      if (!memoryState) memoryState = seed();
+      if (!memoryState) memoryState = freshSeed();
       return memoryState;
     }
     try {
-      const raw = root.localStorage.getItem(STORAGE_KEY);
+      const raw = root.localStorage.getItem(storeKey);
       if (!raw) {
-        const fresh = seed();
-        root.localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+        const fresh = freshSeed();
+        root.localStorage.setItem(storeKey, JSON.stringify(fresh));
         return fresh;
       }
       const parsed = JSON.parse(raw);
-      const base = seed();
+      const base = freshSeed();
       return {
         pharmacy: Object.assign({}, base.pharmacy, parsed.pharmacy || {}),
         pharmacists: Array.isArray(parsed.pharmacists) ? parsed.pharmacists : base.pharmacists,
@@ -170,29 +216,31 @@
         meta: Object.assign({}, base.meta, parsed.meta || {})
       };
     } catch (e) {
-      memoryState = seed();
+      memoryState = freshSeed();
       return memoryState;
     }
   }
 
-  function save(state) {
+  function save(state, key) {
+    const storeKey = key || STORAGE_KEY;
     if (checkStorage()) {
-      try { root.localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      try { root.localStorage.setItem(storeKey, JSON.stringify(state)); }
       catch (e) { memoryState = state; return false; }
     } else {
       memoryState = state;
     }
-    root.dispatchEvent(new CustomEvent('fsda:data-changed', { detail: state }));
+    root.dispatchEvent(new CustomEvent('fsda:data-changed', { detail: { state, key: storeKey } }));
     return true;
   }
 
-  function reset() {
-    const fresh = seed();
+  function reset(key) {
+    const storeKey = key || STORAGE_KEY;
+    const fresh = seed(storeKey);
     if (checkStorage()) {
-      try { root.localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      try { root.localStorage.removeItem(storeKey); } catch (e) {}
     }
     memoryState = fresh;
-    save(fresh);
+    save(fresh, storeKey);
     return fresh;
   }
 
@@ -413,6 +461,7 @@
   root.FSDAStore = {
     load, save, reset, getLang, setLang, t, esc, money, formatDate, daysSince,
     stockStatus, uid, toast, parseCSV, toCSV, downloadFile, checkStorage, AVATAR_SVG, isoDate,
-    HERO_IMAGE, MEDICINE_IMAGES, MEDICINE_IMAGE_LABELS, inferImageKey, medicineImage, medicineForm
+    HERO_IMAGE, MEDICINE_IMAGES, MEDICINE_IMAGE_LABELS, inferImageKey, medicineImage, medicineForm,
+    STORAGE_KEY, HOSPITAL_KEY
   };
 })(window);

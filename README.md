@@ -5,8 +5,9 @@ A responsive, offline-ready **frontend-only** demo built for the UP FSDA pharmac
 ## Files
 | File | Purpose |
 |---|---|
-| `index.html` | Public disclosure website (customer-facing) |
-| `admin.html` | Admin panel (frontend-only, saved in browser) |
+| `index.html` | Public disclosure website — **retail pharmacy** demo (PTR/PTC off by default) |
+| `hospital.html` | Public disclosure website — **hospital / in-patient pharmacy** demo (PTR/PTC featured first) |
+| `admin.html` | Admin panel (frontend-only, saved in browser); `?hospital=1` opens the hospital dataset |
 | `assets/css/app.css` | Shared design system, responsive layouts, print styles |
 | `assets/js/qr.js` | Dependency-free, working QR generator (verified scannable) |
 | `assets/js/store.js` | Shared demo data, localStorage/in-memory persistence, CSV helpers, EN/HI labels |
@@ -36,9 +37,10 @@ A responsive, offline-ready **frontend-only** demo built for the UP FSDA pharmac
 Open `index.html` and `admin.html` directly in a browser, or serve the folder:
 ```bash
 python3 -m http.server 8000
-# http://localhost:8000/index.html
-# http://localhost:8000/admin.html
+# Retail:   /index.html   +  /admin.html
+# Hospital: /hospital.html +  /admin.html?hospital=1
 ```
+The two demos use separate browser-storage keys, so edits in one do not affect the other.
 
 ## Important before going live
 1. **Frontend only:** data is stored in the browser via `localStorage` (with an in-memory fallback for sandboxed previews). You must add a backend API, authentication, HTTPS and backups.

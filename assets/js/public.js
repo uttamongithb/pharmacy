@@ -5,10 +5,13 @@
   'use strict';
   const S = window.FSDAStore;
   const QR = window.FSDAQR;
-  let state = S.load();
+  const MODE = document.body.dataset.mode || 'retail';
+  const KEY = document.body.dataset.storeKey || null;
+  let state = S.load(KEY);
   let lang = S.getLang();
   let statusFilter = 'all';
   let query = '';
+  let priceQuery = '';
   let viewMode = 'cards';
 
   const $ = id => document.getElementById(id);
@@ -23,6 +26,19 @@
     });
     const search = $('globalSearch');
     if (search) search.placeholder = S.t('stock.search', lang);
+    if (MODE === 'hospital' && lang === 'en') {
+      const overrides = {
+        'top.strip': 'UP FSDA Mandatory Public Disclosure · Hospital / In-patient Pharmacy',
+        'hero.eyebrow': 'Hospital In-patient Pharmacy · Mathura, UP',
+        'hero.subtitle': 'Purchase price (PTR), price to patient (PTC), drug licence, registered pharmacist and weekly stock — published for admitted patients and their families.',
+        'sec.qr.title': 'Verify at the In-patient Counter',
+        'sec.qr.sub': 'Scan the QR code displayed at the hospital in-patient medicine counter to open this disclosure page instantly.'
+      };
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (overrides[k]) el.textContent = overrides[k];
+      });
+    }
     document.querySelectorAll('.lang-switch button').forEach(b => {
       b.classList.toggle('is-active', b.dataset.lang === lang);
     });
@@ -213,22 +229,27 @@
   function renderPrices() {
     const section = $('prices');
     const navLink = document.querySelector('.site-nav a[href="#prices"]');
-    const enabled = !!state.pharmacy.priceDisclosureEnabled && state.prices.length > 0;
+    const enabled = MODE === 'hospital' || (!!state.pharmacy.priceDisclosureEnabled && state.prices.length > 0);
     section.style.display = enabled ? '' : 'none';
     if (navLink) navLink.style.display = enabled ? '' : 'none';
     if (!enabled) return;
-    $('priceBody').innerHTML = state.prices.map(p => `<tr>
+    const q = priceQuery.trim().toLowerCase();
+    const rows = state.prices.filter(p => !q ||
+      [p.manufacturer, p.brand, p.generic].some(v => String(v || '').toLowerCase().includes(q)));
+    $('priceBody').innerHTML = rows.length ? rows.map(p => `<tr>
       <td class="cell-primary" data-label="Manufacturer"><span class="med-manufacturer">${S.esc(p.manufacturer)}</span></td>
       <td data-label="Brand Name"><span class="med-name">${S.esc(p.brand)}</span></td>
       <td data-label="Generic / Salt">${S.esc(p.generic)}</td>
       <td class="num" data-label="PTR (₹)">${S.money(p.ptr)}</td>
       <td class="num" data-label="PTC (₹)"><strong>${S.money(p.ptc)}</strong></td>
       <td class="num" data-label="MRP (₹)">${S.money(p.mrp)}</td>
-    </tr>`).join('');
+    </tr>`).join('') : '<tr><td colspan="6" style="text-align:center;padding:28px;color:var(--muted)">No price rows match your search.</td></tr>';
+    if ($('priceUpdatedDate')) $('priceUpdatedDate').textContent = S.formatDate(state.meta.priceListUpdate || state.meta.lastStockUpdate);
+    if ($('priceCountText')) $('priceCountText').textContent = 'Showing ' + rows.length + ' of ' + state.prices.length + ' price entries · PTR = purchase price, PTC = patient price';
   }
 
   function renderAll() {
-    state = S.load();
+    state = S.load(KEY);
     applyI18n();
     renderHeaderAndHero();
     renderDisclosure();
@@ -238,6 +259,8 @@
 
   // Events
   $('globalSearch').addEventListener('input', e => { query = e.target.value; renderStock(); });
+  const priceSearch = $('priceSearch');
+  if (priceSearch) priceSearch.addEventListener('input', e => { priceQuery = e.target.value; renderPrices(); });
   document.querySelectorAll('.view-btn').forEach(btn => {
     btn.addEventListener('click', () => { viewMode = btn.dataset.view; applyViewMode(); });
   });
@@ -280,7 +303,7 @@
     a.addEventListener('click', () => $('siteNav').classList.remove('is-open'));
   });
   window.addEventListener('fsda:data-changed', renderAll);
-  window.addEventListener('storage', e => { if (e.key === 'fsda_pharmacy_demo_v1') renderAll(); });
+  window.addEventListener('storage', e => { if (e.key === (KEY || S.STORAGE_KEY)) renderAll(); });
 
   // Active nav highlight on scroll
   const links = Array.from(document.querySelectorAll('.site-nav a'));
