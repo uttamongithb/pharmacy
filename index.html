@@ -27,6 +27,9 @@
     <symbol id="i-tag" viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1"/></symbol>
     <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
   </svg>
 
   <!-- Government disclosure strip -->
@@ -75,20 +78,25 @@
       <section class="hero" id="overview">
         <div class="hero__grid">
           <div class="hero__main">
-            <div>
-              <span class="eyebrow" data-i18n="hero.eyebrow">Licensed Retail Pharmacy · Mathura, UP</span>
-              <h1 class="hero__title" id="heroTitle">Sharma Medical Store</h1>
-              <p class="hero__subtitle" data-i18n="hero.subtitle">Verify our licence, registered pharmacist and current medicine stock before you buy.</p>
-              <div class="hero__meta">
-                <span><svg class="icon icon--sm"><use href="#i-pin"/></svg> <span id="heroAddress">—</span></span>
-                <span><svg class="icon icon--sm"><use href="#i-clock"/></svg> <span id="heroHours">—</span></span>
-                <span><svg class="icon icon--sm"><use href="#i-phone"/></svg> <span id="heroPhone">—</span></span>
+            <div class="hero__copy">
+              <div>
+                <span class="eyebrow" data-i18n="hero.eyebrow">Licensed Retail Pharmacy · Mathura, UP</span>
+                <h1 class="hero__title" id="heroTitle">Sharma Medical Store</h1>
+                <p class="hero__subtitle" data-i18n="hero.subtitle">Verify our licence, registered pharmacist and current medicine stock before you buy.</p>
+                <div class="hero__meta">
+                  <span><svg class="icon icon--sm"><use href="#i-pin"/></svg> <span id="heroAddress">—</span></span>
+                  <span><svg class="icon icon--sm"><use href="#i-clock"/></svg> <span id="heroHours">—</span></span>
+                  <span><svg class="icon icon--sm"><use href="#i-phone"/></svg> <span id="heroPhone">—</span></span>
+                </div>
+              </div>
+              <div class="hero__actions">
+                <a href="#stock" class="btn btn--primary btn--lg"><svg class="icon"><use href="#i-search"/></svg> <span data-i18n="hero.stockBtn">Check Stock</span></a>
+                <a href="tel:05652440186" class="btn btn--ghost btn--lg" id="heroCall"><svg class="icon"><use href="#i-phone"/></svg> <span data-i18n="hero.call">Call Pharmacy</span></a>
               </div>
             </div>
-            <div class="hero__actions">
-              <a href="#stock" class="btn btn--primary btn--lg"><svg class="icon"><use href="#i-search"/></svg> <span data-i18n="hero.stockBtn">Check Stock</span></a>
-              <a href="tel:05652440186" class="btn btn--ghost btn--lg" id="heroCall"><svg class="icon"><use href="#i-phone"/></svg> <span data-i18n="hero.call">Call Pharmacy</span></a>
-              <a href="#disclosure" class="btn btn--ghost btn--lg"><svg class="icon"><use href="#i-shield-check"/></svg> <span data-i18n="nav.disclosure">Mandatory Disclosure</span></a>
+            <div class="hero__visual">
+              <img src="assets/images/pharmacy-hero.jpg" alt="Well-organised licensed pharmacy counter and medicine shelves">
+              <div class="hero__visual-badge"><span class="dot"></span> Licensed &amp; verifiable</div>
             </div>
           </div>
 
@@ -168,15 +176,22 @@
           <div class="stock-stamp"><svg class="icon icon--sm"><use href="#i-refresh"/></svg> <span data-i18n="stock.updated">Last updated</span>: <strong id="stockUpdatedDate">—</strong></div>
         </div>
         <div class="toolbar">
-          <div class="chips" role="group" aria-label="Filter by availability" id="statusChips">
-            <button type="button" class="chip is-active" data-status="all" data-i18n="stock.all">All</button>
-            <button type="button" class="chip" data-status="in" data-i18n="stock.in">In Stock</button>
-            <button type="button" class="chip" data-status="low" data-i18n="stock.low">Low Stock</button>
-            <button type="button" class="chip" data-status="out" data-i18n="stock.out">Out of Stock</button>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <div class="chips" role="group" aria-label="Filter by availability" id="statusChips">
+              <button type="button" class="chip is-active" data-status="all" data-i18n="stock.all">All</button>
+              <button type="button" class="chip" data-status="in" data-i18n="stock.in">In Stock</button>
+              <button type="button" class="chip" data-status="low" data-i18n="stock.low">Low Stock</button>
+              <button type="button" class="chip" data-status="out" data-i18n="stock.out">Out of Stock</button>
+            </div>
+            <div class="view-toggle" role="group" aria-label="Stock view">
+              <button type="button" class="view-btn is-active" data-view="cards"><svg class="icon icon--sm"><use href="#i-grid"/></svg> Cards</button>
+              <button type="button" class="view-btn" data-view="table"><svg class="icon icon--sm"><use href="#i-file"/></svg> Table</button>
+            </div>
           </div>
           <span class="badge badge--neutral" id="stockFreshness">—</span>
         </div>
-        <div class="table-wrap">
+        <div class="med-cards" id="stockCards"></div>
+        <div class="table-wrap" id="stockTableWrap" style="display:none">
           <div class="table-scroll">
             <table class="data-table" aria-label="Weekly medicine stock">
               <thead>
@@ -186,6 +201,7 @@
                   <th data-i18n="stock.pack">Pack</th>
                   <th class="num" data-i18n="stock.mrp">MRP</th>
                   <th data-i18n="stock.availability">Availability</th>
+                  <th class="num">Details</th>
                 </tr>
               </thead>
               <tbody id="stockBody"></tbody>
@@ -193,7 +209,7 @@
           </div>
           <div class="table-footer">
             <span id="stockCountText">—</span>
-            <span>Stock information is refreshed every week · Availability at the counter may vary.</span>
+            <span>Images are representative pack illustrations · Weekly stock refresh · Availability at the counter may vary.</span>
           </div>
         </div>
       </section>
@@ -282,6 +298,15 @@
       </div>
     </div>
   </footer>
+
+  <!-- Medicine detail dialog -->
+  <div class="modal-backdrop" id="medModal" role="dialog" aria-modal="true" aria-labelledby="medModalTitle">
+    <div class="modal">
+      <div class="modal__head"><h3 id="medModalTitle">Medicine details</h3><button type="button" class="icon-btn" id="medModalClose" aria-label="Close"><svg class="icon icon--sm"><use href="#i-x"/></svg></button></div>
+      <div class="modal__body" id="medModalBody"></div>
+      <div class="modal__foot" id="medModalFoot"></div>
+    </div>
+  </div>
 
   <script src="assets/js/qr.js"></script>
   <script src="assets/js/store.js"></script>

@@ -236,7 +236,7 @@
     $('navStockCount').textContent = state.stock.length;
     $('adminStockBody').innerHTML = rows.length ? rows.map(m => `
       <tr>
-        <td class="cell-primary" data-label="Medicine"><div class="med-name">${esc(m.brand)}</div><div class="med-salt">${esc(m.pack || '')}</div></td>
+        <td class="cell-primary" data-label="Medicine"><div class="med-line"><img class="med-thumb" src="${esc(S.medicineImage(m))}" alt="Representative image for ${esc(m.brand)}"><div style="min-width:0"><div class="med-name">${esc(m.brand)}</div><div class="med-salt">${esc(m.pack || '')}</div></div></div></td>
         <td data-label="Generic / Salt">${esc(m.salt)}</td>
         <td data-label="Manufacturer"><span class="med-manufacturer">${esc(m.manufacturer)}</span></td>
         <td class="num" data-label="MRP">${S.money(m.mrp)}</td>
@@ -252,7 +252,9 @@
   }
 
   function medicineModal(existing) {
-    const m = existing || { brand: '', salt: '', manufacturer: '', pack: '', mrp: '', qty: '', schedule: 'OTC' };
+    const m = existing || { brand: '', salt: '', manufacturer: '', pack: '', mrp: '', qty: '', schedule: 'OTC', image: '' };
+    const selected = m.image || '';
+    const options = [''].concat(Object.keys(S.MEDICINE_IMAGES));
     const body = `
       <form id="medicineForm" class="form-grid" style="grid-template-columns:1fr 1fr">
         <div class="field field--full"><label>Brand / Medicine name <span class="req">*</span></label><input name="brand" required value="${esc(m.brand)}" placeholder="Dolo 650 Tablet"></div>
@@ -264,10 +266,51 @@
         <div class="field"><label>Schedule / tag</label><select name="schedule">
           ${['OTC', 'H', 'H1', 'X'].map(s => `<option value="${s}" ${m.schedule === s ? 'selected' : ''}>${s}</option>`).join('')}
         </select></div>
+        <div class="field"><label>Image</label>
+          <select name="image" id="medicineImageSelect">
+            ${options.map(k => `<option value="${k === '' ? '' : S.MEDICINE_IMAGES[k]}" ${selected === (k === '' ? '' : S.MEDICINE_IMAGES[k]) ? 'selected' : ''}>${esc(S.MEDICINE_IMAGE_LABELS[k])}</option>`).join('')}
+          </select>
+          <span class="field__hint">Representative pack illustration shown on the public site.</span>
+        </div>
+        <div class="field field--full">
+          <label>Choose pack illustration</label>
+          <div class="med-image-choice" id="medImageChoice">
+            ${options.map(k => {
+              const val = k === '' ? '' : S.MEDICINE_IMAGES[k];
+              const img = k === '' ? S.MEDICINE_IMAGES[S.inferImageKey(m)] : S.MEDICINE_IMAGES[k];
+              return `<label class="med-image-choice__opt ${selected === val ? 'is-selected' : ''}" data-img-val="${esc(val)}">
+                <input type="radio" name="imageChoice" value="${esc(val)}" ${selected === val ? 'checked' : ''}>
+                <img src="${esc(img)}" alt="${esc(S.MEDICINE_IMAGE_LABELS[k])}">
+                <span>${esc(k === '' ? 'Auto' : S.MEDICINE_IMAGE_LABELS[k].split(' /')[0])}</span>
+              </label>`;
+            }).join('')}
+          </div>
+        </div>
       </form>`;
     openModal(existing ? 'Edit medicine' : 'Add medicine', body,
       `<button type="button" class="btn btn--ghost" data-modal-close>Cancel</button>
        <button type="button" class="btn btn--primary" id="saveMedicineBtn">${existing ? 'Save changes' : 'Add medicine'}</button>`);
+    $('medImageChoice').addEventListener('click', e => {
+      const opt = e.target.closest('.med-image-choice__opt');
+      if (!opt) return;
+      $('medicineImageSelect').value = opt.dataset.imgVal;
+      $('medImageChoice').querySelectorAll('.med-image-choice__opt').forEach(o => o.classList.toggle('is-selected', o === opt));
+    });
+    $('medicineImageSelect').addEventListener('change', e => {
+      $('medImageChoice').querySelectorAll('.med-image-choice__opt').forEach(o =>
+        o.classList.toggle('is-selected', o.dataset.imgVal === e.target.value));
+    });
+    ['brand', 'salt', 'pack'].forEach(key => {
+      const f = $('medicineForm').querySelector('[name="' + key + '"]');
+      if (!f) return;
+      f.addEventListener('input', () => {
+        const fd = new FormData($('medicineForm'));
+        const autoImg = $('medImageChoice').querySelector('.med-image-choice__opt[data-img-val=""] img');
+        if (autoImg) autoImg.src = S.MEDICINE_IMAGES[S.inferImageKey({
+          brand: fd.get('brand'), salt: fd.get('salt'), pack: fd.get('pack')
+        })];
+      });
+    });
     $('saveMedicineBtn').addEventListener('click', () => {
       const form = $('medicineForm');
       if (!form.reportValidity()) return;
@@ -281,6 +324,7 @@
         mrp: Number(fd.get('mrp') || 0),
         qty: Number(fd.get('qty') || 0),
         schedule: String(fd.get('schedule') || 'OTC'),
+        image: String(fd.get('image') || ''),
         updatedAt: S.isoDate(0)
       };
       if (existing) {
@@ -353,6 +397,7 @@
         mrp: num(get(r, idx.mrp)),
         qty: Math.round(num(get(r, idx.qty))),
         schedule: get(r, idx.schedule) || 'OTC',
+        image: '',
         updatedAt: S.isoDate(0)
       })).filter(x => x.brand);
       if (!parsed.length) { S.toast('No valid rows found in the CSV.', 'error'); return; }

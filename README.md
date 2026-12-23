@@ -12,11 +12,13 @@ A responsive, offline-ready **frontend-only** demo built for the UP FSDA pharmac
 | `assets/js/store.js` | Shared demo data, localStorage/in-memory persistence, CSV helpers, EN/HI labels |
 | `assets/js/public.js` | Public page rendering, medicine search, status filters, language switch |
 | `assets/js/admin.js` | Dashboard, disclosure form, pharmacists, stock manager, price disclosure, QR poster, settings |
+| `assets/images/` | AI-generated hero, pharmacist portrait and 6 unbranded medicine pack illustrations |
 
 ## Public website includes
 - Pharmacy name, Form 20 / Form 21 licence numbers, licence holder, licensed premises address
 - Registered pharmacist(s) with name, registration number and photo
-- Searchable **weekly medicine stock** with brand, salt/generic, manufacturer, pack, MRP, availability and dated "Last updated" stamp
+- Searchable **weekly medicine stock** in **Cards** (default) or **Table** view with pack illustrations, dosage form, brand, salt/generic, manufacturer, pack, MRP, availability and dated "Last updated" stamp
+- Click any medicine for a **detail dialog** with larger image, full details and "Show same salt / generic" shortcut. Images are unbranded representative illustrations, not actual product photographs.
 - Optional **hospital / in-patient price disclosure** table (manufacturer, brand, generic, PTR, PTC, MRP)
 - Real, scannable counter QR code + printable A4/A5 poster
 - English / हिन्दी language toggle, mobile-first responsive layout, print stylesheet

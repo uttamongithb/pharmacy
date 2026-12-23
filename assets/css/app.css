@@ -183,9 +183,21 @@ h1, h2, h3, h4, p { margin: 0; }
 .hero__main {
   background: radial-gradient(1100px 300px at 0% 0%, #e6f6f1 0%, rgba(230,246,241,0) 65%), var(--surface);
   border: 1px solid var(--line); border-radius: var(--radius-xl);
-  padding: 32px 34px; box-shadow: var(--shadow-sm);
-  display: flex; flex-direction: column; justify-content: space-between; gap: 22px;
+  padding: 28px 30px; box-shadow: var(--shadow-sm);
+  display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(210px, .8fr); gap: 24px; align-items: stretch;
 }
+.hero__copy { display: flex; flex-direction: column; justify-content: space-between; gap: 20px; min-width: 0; }
+.hero__visual {
+  position: relative; border-radius: 15px; overflow: hidden; min-height: 270px;
+  border: 1px solid var(--line); box-shadow: var(--shadow-sm);
+}
+.hero__visual img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hero__visual-badge {
+  position: absolute; left: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 7px;
+  background: rgba(7, 63, 55, .9); color: #e6f8f2; backdrop-filter: blur(6px);
+  font-size: 11.5px; font-weight: 700; padding: 6px 11px; border-radius: 999px;
+}
+.hero__visual-badge .dot { color: #7fe0c4; }
 .hero__title { font-size: clamp(27px, 3.5vw, 40px); line-height: 1.14; letter-spacing: -.035em; font-weight: 800; margin-top: 10px; }
 .hero__title .accent { color: var(--primary); }
 .hero__subtitle { color: var(--muted); font-size: 15px; max-width: 540px; margin-top: 12px; }
@@ -251,6 +263,37 @@ h1, h2, h3, h4, p { margin: 0; }
 
 /* Stock toolbar + table */
 .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+.view-toggle { display: inline-flex; gap: 2px; background: var(--surface-3); padding: 3px; border-radius: 999px; }
+.view-btn {
+  display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent;
+  color: var(--muted); font-size: 12.5px; font-weight: 700; padding: 5px 12px; border-radius: 999px;
+}
+.view-btn.is-active { background: #fff; color: var(--primary-dark); box-shadow: var(--shadow-xs); }
+
+/* Medicine catalogue cards */
+.med-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.med-card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg);
+  overflow: hidden; box-shadow: var(--shadow-xs); display: flex; flex-direction: column;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.med-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--line-strong); }
+.med-card__media {
+  position: relative; background: #eff8f3; aspect-ratio: 4 / 3; overflow: hidden;
+  display: grid; place-items: center; cursor: pointer; border-bottom: 1px solid var(--line);
+}
+.med-card__media img { width: 100%; height: 100%; object-fit: contain; padding: 8px; transition: transform .25s ease; }
+.med-card:hover .med-card__media img { transform: scale(1.04); }
+.med-card__media .med-form { position: absolute; left: 10px; top: 10px; background: rgba(255,255,255,.92); box-shadow: var(--shadow-xs); }
+.med-card__body { padding: 14px 15px 15px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.med-card__name { font-size: 14px; font-weight: 740; line-height: 1.35; letter-spacing: -.01em; }
+.med-card__salt { font-size: 12px; color: var(--muted); line-height: 1.4; min-height: 2.8em; }
+.med-card__meta { font-size: 11.5px; color: var(--ink-2); display: flex; justify-content: space-between; gap: 8px; padding-top: 8px; border-top: 1px solid var(--line); margin-top: auto; }
+.med-card__meta strong { font-variant-numeric: tabular-nums; }
+.med-card__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 15px 14px; }
+.med-card__detail { border: 0; background: transparent; color: var(--primary); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; padding: 0; }
+.med-card__detail:hover { text-decoration: underline; }
+.med-cards__empty { grid-column: 1 / -1; padding: 34px; text-align: center; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); }
 .chips { display: flex; gap: 7px; flex-wrap: wrap; }
 .chip {
   border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink-2);
@@ -277,7 +320,43 @@ table.data-table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .med-name { font-weight: 700; color: var(--ink); }
 .med-salt { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
 .med-manufacturer { font-size: 13px; color: var(--ink-2); }
+.med-line { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.med-thumb {
+  width: 48px; height: 48px; border-radius: 10px; flex: none; object-fit: cover;
+  background: #eef7f3; border: 1px solid var(--line); transition: transform .18s ease, box-shadow .18s ease;
+}
+tr:hover .med-thumb { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+.med-form {
+  display: inline-block; margin-top: 5px; font-size: 10.5px; font-weight: 700;
+  color: var(--primary-dark); background: var(--primary-soft); padding: 2px 7px; border-radius: 5px;
+}
 .schedule-tag { display: inline-block; margin-left: 7px; font-size: 10px; font-weight: 750; padding: 1px 5px; border-radius: 4px; background: var(--surface-3); color: var(--muted); vertical-align: middle; }
+
+/* Medicine detail modal */
+.med-detail { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 22px; align-items: start; }
+.med-detail__image { text-align: center; }
+.med-detail__image img {
+  width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 14px;
+  border: 1px solid var(--line); background: #eef7f3;
+}
+.med-detail__caption { display: block; font-size: 11px; color: var(--muted); margin-top: 8px; line-height: 1.45; }
+.med-detail__salt { font-size: 13.5px; font-weight: 650; color: var(--primary-dark); margin-bottom: 12px; }
+.kv-list { display: grid; gap: 0; border-top: 1px solid var(--line); }
+.kv-list > div { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.kv-list > div span { color: var(--muted); }
+.kv-list > div strong { text-align: right; font-weight: 680; }
+
+/* Admin medicine image picker */
+.med-image-choice { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.med-image-choice__opt {
+  position: relative; border: 1.5px solid var(--line); border-radius: 9px; padding: 6px;
+  text-align: center; cursor: pointer; background: #fff; transition: border-color .15s, background .15s;
+}
+.med-image-choice__opt:hover { border-color: var(--primary); }
+.med-image-choice__opt.is-selected { border-color: var(--primary); background: var(--primary-soft); }
+.med-image-choice__opt img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; background: #eef7f3; }
+.med-image-choice__opt span { display: block; font-size: 10.5px; font-weight: 650; color: var(--ink-2); margin-top: 5px; }
+.med-image-choice__opt input { position: absolute; opacity: 0; pointer-events: none; }
 .qty-pill { font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .table-footer { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 18px; background: var(--surface-2); border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); flex-wrap: wrap; }
 
@@ -505,6 +584,7 @@ table.data-table { width: 100%; border-collapse: collapse; font-size: 14px; }
 @media (max-width: 1020px) {
   .hero__grid, .disclosure-grid, .dash-grid, .split-2, .poster-grid { grid-template-columns: 1fr; }
   .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .med-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .site-nav { display: none; position: absolute; top: 100%; left: 0; right: 0; background: #fff; border-bottom: 1px solid var(--line); padding: 10px 20px 16px; flex-direction: column; align-items: stretch; box-shadow: var(--shadow-md); }
   .site-nav.is-open { display: flex; }
   .nav-toggle { display: inline-flex; }
@@ -517,8 +597,12 @@ table.data-table { width: 100%; border-collapse: collapse; font-size: 14px; }
 @media (max-width: 720px) {
   .container { width: min(100% - 28px, 1180px); }
   .hero { padding-top: 20px; }
-  .hero__main { padding: 24px 20px; }
+  .hero__main { padding: 24px 20px; grid-template-columns: 1fr; }
+  .hero__visual { min-height: 190px; }
   .hero__side { padding: 20px; }
+  .med-detail { grid-template-columns: 1fr; gap: 16px; }
+  .med-detail__image img { max-width: 200px; margin: 0 auto; }
+  .med-image-choice { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .kv-grid, .form-grid, .form-grid--3, .site-footer__grid { grid-template-columns: 1fr; }
   .search-field__hint { display: none; }
   .qr-panel { grid-template-columns: 1fr; padding: 20px; }
@@ -527,6 +611,8 @@ table.data-table { width: 100%; border-collapse: collapse; font-size: 14px; }
   .topbar { padding: 12px 16px; }
   .topbar__crumb, .save-pill { display: none; }
   .stat-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .med-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .med-card__salt { min-height: 0; }
   .stat { padding: 14px; }
   .stat__value { font-size: 20px; }
   .welcome { padding: 20px; }

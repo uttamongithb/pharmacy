@@ -31,6 +31,51 @@
     return d.toISOString().slice(0, 10);
   }
 
+  const HERO_IMAGE = 'assets/images/pharmacy-hero.jpg';
+  const MEDICINE_IMAGES = {
+    tablet: 'assets/images/med-tablet.jpg',
+    capsule: 'assets/images/med-capsule.jpg',
+    bottle: 'assets/images/med-bottle.jpg',
+    sachet: 'assets/images/med-sachet.jpg',
+    inhaler: 'assets/images/med-inhaler.jpg',
+    pen: 'assets/images/med-pen.jpg'
+  };
+  const MEDICINE_IMAGE_LABELS = {
+    '': 'Auto (from name)',
+    tablet: 'Tablet strip',
+    capsule: 'Capsule strip',
+    bottle: 'Bottle / Syrup',
+    sachet: 'Sachet / ORS',
+    inhaler: 'Inhaler',
+    pen: 'Injection / Pen'
+  };
+
+  function inferImageKey(item) {
+    const text = [item && item.brand, item && item.salt, item && item.pack].join(' ').toLowerCase();
+    if (/inhaler|respule|nebul/.test(text)) return 'inhaler';
+    if (/insulin|pen|injection|inj\b/.test(text)) return 'pen';
+    if (/sachet|ors\b|powder/.test(text)) return 'sachet';
+    if (/suspension|syrup|gel|drops|bottle|ml\b|lotion/.test(text)) return 'bottle';
+    if (/capsule|cap\b|softgel/.test(text)) return 'capsule';
+    return 'tablet';
+  }
+  function medicineImage(item) {
+    if (item && item.image && (item.image.startsWith('data:image/') || item.image.startsWith('assets/'))) return item.image;
+    return MEDICINE_IMAGES[inferImageKey(item)] || MEDICINE_IMAGES.tablet;
+  }
+  function medicineForm(item) {
+    let key = item && item.imageKey;
+    if (!key && item && item.image) {
+      const found = Object.keys(MEDICINE_IMAGES).find(k => MEDICINE_IMAGES[k] === item.image);
+      if (found) key = found;
+    }
+    if (!key) key = inferImageKey(item);
+    return ({
+      tablet: 'Tablet', capsule: 'Capsule', bottle: 'Liquid / Bottle',
+      sachet: 'Sachet', inhaler: 'Inhaler', pen: 'Injection / Pen'
+    })[key] || 'Medicine';
+  }
+
   const AVATAR_SVG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
       <rect width="160" height="160" fill="#e6f5f1"/>
@@ -63,7 +108,7 @@
           name: 'R.Ph. Anjali Sharma',
           regNo: 'UP-PC/2019/04821',
           council: 'Uttar Pradesh State Pharmacy Council',
-          photo: AVATAR_SVG
+          photo: 'assets/images/pharmacist.jpg'
         }
       ],
       stock: [
@@ -206,7 +251,12 @@
       'disclosure.premises': 'Licensed Premises Address',
       'disclosure.regNo': 'Registration Number',
       'disclosure.council': 'State Pharmacy Council',
-      'footer.disclaimer': 'This is a self-disclosure website, not an online medicine shop. Prescription medicines are dispensed only against a valid prescription of a Registered Medical Practitioner by a registered pharmacist. Please confirm the exact requirements of the order with your Drug Inspector.'
+      'footer.disclaimer': 'This is a self-disclosure website, not an online medicine shop. Prescription medicines are dispensed only against a valid prescription of a Registered Medical Practitioner by a registered pharmacist. Please confirm the exact requirements of the order with your Drug Inspector.',
+      'detail.form': 'Dosage form', 'detail.manufacturer': 'Manufacturer', 'detail.pack': 'Pack',
+      'detail.schedule': 'Schedule / category', 'detail.mrp': 'Maximum Retail Price',
+      'detail.availability': 'Current availability', 'detail.updated': 'Stock updated on',
+      'detail.representative': 'Representative pack illustration — not an actual product photograph.',
+      'detail.searchSalt': 'Show same salt / generic', 'detail.close': 'Close'
     },
     hi: {
       'top.strip': 'उप्र FSDA अनिवार्य सार्वजनिक प्रकटीकरण · स्व-घोषणा वेबसाइट',
@@ -252,7 +302,12 @@
       'disclosure.premises': 'लाइसेंस प्राप्त परिसर का पता',
       'disclosure.regNo': 'पंजीकरण संख्या',
       'disclosure.council': 'राज्य फार्मेसी परिषद',
-      'footer.disclaimer': 'यह एक स्व-प्रकटीकरण वेबसाइट है, ऑनलाइन दवा बिक्री की दुकान नहीं। prescription दवाएँ केवल पंजीकृत चिकित्सक के वैध पर्चे पर पंजीकृत फार्मासिस्ट द्वारा दी जाती हैं। आदेश की सटीक शर्तें अपने ड्रग इंस्पेक्टर से पुष्टि करें।'
+      'footer.disclaimer': 'यह एक स्व-प्रकटीकरण वेबसाइट है, ऑनलाइन दवा बिक्री की दुकान नहीं। prescription दवाएँ केवल पंजीकृत चिकित्सक के वैध पर्चे पर पंजीकृत फार्मासिस्ट द्वारा दी जाती हैं। आदेश की सटीक शर्तें अपने ड्रग इंस्पेक्टर से पुष्टि करें।',
+      'detail.form': 'खुराक रूप', 'detail.manufacturer': 'निर्माता', 'detail.pack': 'पैक',
+      'detail.schedule': 'अनुसूची / श्रेणी', 'detail.mrp': 'अधिकतम खुदरा मूल्य (MRP)',
+      'detail.availability': 'वर्तमान उपलब्धता', 'detail.updated': 'स्टॉक अपडेट तिथि',
+      'detail.representative': 'यह प्रतिनिधि पैक चित्र है — वास्तविक उत्पाद फोटो नहीं।',
+      'detail.searchSalt': 'समान नमक / जeneric दिखाएँ', 'detail.close': 'बंद करें'
     }
   };
 
@@ -357,6 +412,7 @@
 
   root.FSDAStore = {
     load, save, reset, getLang, setLang, t, esc, money, formatDate, daysSince,
-    stockStatus, uid, toast, parseCSV, toCSV, downloadFile, checkStorage, AVATAR_SVG, isoDate
+    stockStatus, uid, toast, parseCSV, toCSV, downloadFile, checkStorage, AVATAR_SVG, isoDate,
+    HERO_IMAGE, MEDICINE_IMAGES, MEDICINE_IMAGE_LABELS, inferImageKey, medicineImage, medicineForm
   };
 })(window);
