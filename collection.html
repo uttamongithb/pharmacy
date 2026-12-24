@@ -44,14 +44,8 @@
 
   <header class="site-header">
     <div class="container site-header__inner">
-      <a href="index.html" id="collectionHomeLink" class="brand">
-        <span class="brand__mark"><svg class="icon"><use href="#i-cross"/></svg></span>
-        <span style="min-width:0">
-          <span class="brand__name" id="brandName">Sharma Medical Store</span>
-          <span class="brand__sub"><span class="dot"></span> <span data-i18n="card.licence">Verified Licence</span></span>
-        </span>
-      </a>
       <nav class="site-nav" id="siteNav" aria-label="Primary">
+        <div class="site-nav__head"><strong>Menu</strong><button type="button" class="icon-btn" id="siteNavClose" aria-label="Close menu"><svg class="icon icon--sm"><use href="#i-x"/></svg></button></div>
         <a href="index.html" id="navHome">Overview</a>
         <a href="index.html#featured" id="navFeatured">Featured</a>
         <a href="collection.html" id="navCollection" class="is-active">Collection</a>
@@ -59,6 +53,13 @@
         <a href="index.html#disclosure" id="navDisclosure">Mandatory Disclosure</a>
         <a href="index.html#qr" id="navQr">Counter QR</a>
       </nav>
+      <a href="index.html" id="collectionHomeLink" class="brand">
+        <span class="brand__mark"><svg class="icon"><use href="#i-cross"/></svg></span>
+        <span style="min-width:0">
+          <span class="brand__name" id="brandName">Sharma Medical Store</span>
+          <span class="brand__sub"><span class="dot"></span> <span data-i18n="card.licence">Verified Licence</span></span>
+        </span>
+      </a>
       <div style="display:flex;align-items:center;gap:8px">
         <a href="hospital.html" id="modeSwitchLink" class="btn btn--ghost btn--sm">Hospital version</a>
         <a href="admin.html" id="adminLink" class="btn btn--soft btn--sm"><svg class="icon icon--sm"><use href="#i-file"/></svg> Admin Demo</a>
@@ -66,6 +67,7 @@
       </div>
     </div>
   </header>
+  <div class="site-nav-scrim" id="siteNavScrim" aria-hidden="true"></div>
 
   <main class="container">
     <div class="notice notice--demo" style="margin-top:18px">

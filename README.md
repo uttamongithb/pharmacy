@@ -18,7 +18,7 @@ A responsive, offline-ready **frontend-only** demo built for the UP FSDA pharmac
 
 ## Public website layout (in order)
 1. **Full-width, compact 30–40vh hero section** — edge-to-edge pharmacy photo backdrop, pharmacy name, verified licence/pharmacist/stock summary, counter QR and quick actions
-2. **Two rows of featured medicines** — 8 starred products in a 4 × 2 desktop grid (2 × 4 on mobile), editable from the admin panel, with a **See more** button that opens `collection.html`
+2. **Two rows of featured medicines** — 8 starred products in a 4 × 2 desktop grid; on mobile the same **two rows become horizontally scrollable** (4 cards per row with swipe/snap), editable from the admin panel, with a **See more** button that opens `collection.html`
 3. **Complete weekly product list** — strictly **columnar table** (not cards) with Medicine, Manufacturer, Pack, **PTR (₹)**, **PTC (₹)**, MRP, Availability and Details; search, status filters and dated update stamp
 4. **Mandatory disclosure** (licence, holder, premises, registered pharmacist with photo) — plus **Price Disclosure (PTR/PTC)** on `hospital.html`
 5. **Counter QR & verification steps**

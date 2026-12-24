@@ -177,10 +177,14 @@
   }
 
   function renderFeatured() {
-    const host = $('featuredGrid');
-    if (!host) return;
+    const row1 = $('featuredRow1');
+    const row2 = $('featuredRow2');
+    if (!row1 || !row2) return;
     const items = S.featuredItems(state, 8);
-    host.innerHTML = items.length ? items.map(medicineCard).join('') : '';
+    row1.innerHTML = items.slice(0, 4).map(medicineCard).join('');
+    row2.innerHTML = items.slice(4, 8).map(medicineCard).join('');
+    const wrap = $('featuredGrid');
+    if (wrap) wrap.hidden = items.length === 0;
   }
 
   // Whole product list: strictly columnar table with PTR, PTC and MRP (no cards)
@@ -357,13 +361,22 @@
     });
   });
   const navToggle = $('navToggle');
-  if (navToggle) navToggle.addEventListener('click', () => {
+  function setNavOpen(open) {
     const nav = $('siteNav');
-    const open = nav.classList.toggle('is-open');
-    navToggle.setAttribute('aria-expanded', String(open));
+    const scrim = $('siteNavScrim');
+    if (nav) nav.classList.toggle('is-open', open);
+    if (scrim) scrim.classList.toggle('is-open', open);
+    if (navToggle) navToggle.setAttribute('aria-expanded', String(open));
+  }
+  if (navToggle) navToggle.addEventListener('click', () => {
+    setNavOpen(!$('siteNav').classList.contains('is-open'));
   });
+  const navClose = $('siteNavClose');
+  if (navClose) navClose.addEventListener('click', () => setNavOpen(false));
+  const navScrim = $('siteNavScrim');
+  if (navScrim) navScrim.addEventListener('click', () => setNavOpen(false));
   document.querySelectorAll('.site-nav a').forEach(a => {
-    a.addEventListener('click', () => $('siteNav').classList.remove('is-open'));
+    a.addEventListener('click', () => setNavOpen(false));
   });
   window.addEventListener('fsda:data-changed', renderAll);
   window.addEventListener('storage', e => { if (e.key === (KEY || S.STORAGE_KEY)) renderAll(); });

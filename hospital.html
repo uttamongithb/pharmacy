@@ -46,14 +46,8 @@
 
   <header class="site-header">
     <div class="container site-header__inner">
-      <a href="#overview" class="brand">
-        <span class="brand__mark"><svg class="icon"><use href="#i-cross"/></svg></span>
-        <span style="min-width:0">
-          <span class="brand__name" id="brandName">Sharma Medical Store</span>
-          <span class="brand__sub"><span class="dot"></span> <span data-i18n="card.licence">Verified Licence</span></span>
-        </span>
-      </a>
       <nav class="site-nav" id="siteNav" aria-label="Primary">
+        <div class="site-nav__head"><strong>Menu</strong><button type="button" class="icon-btn" id="siteNavClose" aria-label="Close menu"><svg class="icon icon--sm"><use href="#i-x"/></svg></button></div>
         <a href="#overview" data-i18n="nav.overview">Overview</a>
         <a href="#featured">Featured</a>
         <a href="collection.html?hospital=1">Collection</a>
@@ -62,6 +56,13 @@
         <a href="#disclosure" data-i18n="nav.disclosure">Mandatory Disclosure</a>
         <a href="#qr" data-i18n="nav.qr">Counter QR</a>
       </nav>
+      <a href="#overview" class="brand">
+        <span class="brand__mark"><svg class="icon"><use href="#i-cross"/></svg></span>
+        <span style="min-width:0">
+          <span class="brand__name" id="brandName">Sharma Medical Store</span>
+          <span class="brand__sub"><span class="dot"></span> <span data-i18n="card.licence">Verified Licence</span></span>
+        </span>
+      </a>
       <div style="display:flex;align-items:center;gap:8px">
         <a href="hospital.html" class="btn btn--ghost btn--sm">Hospital version</a>
         <a href="admin.html?hospital=1" class="btn btn--soft btn--sm"><svg class="icon icon--sm"><use href="#i-file"/></svg> Hospital Admin</a>
@@ -69,6 +70,7 @@
       </div>
     </div>
   </header>
+  <div class="site-nav-scrim" id="siteNavScrim" aria-hidden="true"></div>
 
   <main>
       <!-- ============ PROPER HERO SECTION ============ -->
@@ -133,7 +135,11 @@
             <p>Popular medicines at this pharmacy · stock refreshed every week. Images are representative pack illustrations.</p>
           </div>
         </div>
-        <div class="featured__grid" id="featuredGrid"></div>
+        <p class="featured__swipe">Swipe each row to see more →</p>
+        <div class="featured__rows" id="featuredGrid">
+          <div class="featured__row" id="featuredRow1"></div>
+          <div class="featured__row" id="featuredRow2"></div>
+        </div>
         <div class="featured__more">
           <a href="collection.html?hospital=1" class="btn btn--primary btn--lg">See more <svg class="icon"><use href="#i-arrow"/></svg></a>
         </div>
